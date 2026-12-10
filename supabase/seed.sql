@@ -1,0 +1,3 @@
+-- Datos de prueba ficticios de NutriCompanion.
+-- Se completará en la fase 2 con un nutriólogo y cinco pacientes ficticios.
+-- No insertar datos clínicos reales.
