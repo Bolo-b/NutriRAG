@@ -1,0 +1,35 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+build/
+coverage/
+
+# Variables de entorno y secretos (nunca subir)
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*.pem
+*.key
+
+# Datos de n8n y Docker locales
+n8n/data/
+n8n/.n8n/
+.docker/
+
+# Material del curso (no forma parte del repositorio del proyecto)
+Requerimientos/
+
+# Logs y temporales
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.tmp
+
+# Configuración local de Claude Code (los comandos y settings compartidos sí se versionan)
+.claude/settings.local.json
