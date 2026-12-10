@@ -36,3 +36,4 @@ Thumbs.db
 
 # Configuración local de Claude Code (no se sube al repositorio)
 .claude/
+CLAUDE.md
