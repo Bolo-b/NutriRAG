@@ -4,11 +4,9 @@ import { useAuth } from '../../hooks/useAuth';
 import { createFoodLog, deleteFoodLog, fetchFoodLogs, updateFoodLog } from '../../services/patientData';
 import type { FoodLog, FoodLogItemInput, MealType } from '../../types/data';
 import { MEAL_LABELS, formatDateTime, formatItem, toLocalInputValue } from '../../utils/format';
+import { navLinksFor } from '../../utils/nav';
 
-const PATIENT_LINKS = [
-  { to: '/paciente', label: 'Inicio' },
-  { to: '/paciente/registro-comidas', label: 'Registro de comidas' },
-];
+const PATIENT_LINKS = navLinksFor('patient');
 
 const MEAL_TYPES = Object.keys(MEAL_LABELS) as MealType[];
 const MAX_ITEMS = 30;

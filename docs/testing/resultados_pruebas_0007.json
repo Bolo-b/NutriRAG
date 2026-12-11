@@ -1,0 +1,80 @@
+﻿[
+    {
+        "id":  "AD-01",
+        "descripcion":  "Admin consulta estadisticas agregadas",
+        "resultado":  "PASA",
+        "observado":  "status 200 "
+    },
+    {
+        "id":  "AD-02",
+        "descripcion":  "Paciente no puede consultar estadisticas admin",
+        "resultado":  "PASA",
+        "observado":  "status 400"
+    },
+    {
+        "id":  "AD-03",
+        "descripcion":  "Admin lista perfiles (nombre/rol)",
+        "resultado":  "PASA",
+        "observado":  "status 200 n=8"
+    },
+    {
+        "id":  "AD-04",
+        "descripcion":  "Admin NO ve registros clinicos individuales",
+        "resultado":  "PASA",
+        "observado":  "n=0 status 200"
+    },
+    {
+        "id":  "T-01",
+        "descripcion":  "Paciente sin vinculo no puede crear ticket",
+        "resultado":  "PASA",
+        "observado":  "status 400 "
+    },
+    {
+        "id":  "T-02",
+        "descripcion":  "Paciente vinculado crea ticket",
+        "resultado":  "PASA",
+        "observado":  "status 200 id_len=36"
+    },
+    {
+        "id":  "T-03",
+        "descripcion":  "Nutriologa ve tickets abiertos",
+        "resultado":  "PASA",
+        "observado":  "n=2"
+    },
+    {
+        "id":  "R-01",
+        "descripcion":  "Nutriologa genera reporte 7 dias paciente 1",
+        "resultado":  "PASA",
+        "observado":  "status 200 "
+    },
+    {
+        "id":  "R-02",
+        "descripcion":  "Reporte contiene hechos (comidas/dias)",
+        "resultado":  "PASA",
+        "observado":  "comidas=4 dias=3"
+    },
+    {
+        "id":  "R-03",
+        "descripcion":  "Paciente no genera reportes",
+        "resultado":  "PASA",
+        "observado":  "status 400"
+    },
+    {
+        "id":  "B-01",
+        "descripcion":  "Paciente solo ve contenido aprobado (sin pendientes)",
+        "resultado":  "PASA",
+        "observado":  "n=2 pendientes_visibles=0"
+    },
+    {
+        "id":  "B-02",
+        "descripcion":  "Nutriologa ve pendientes y aprobados",
+        "resultado":  "PASA",
+        "observado":  "n=3"
+    },
+    {
+        "id":  "P-01",
+        "descripcion":  "Paciente no puede activar plan",
+        "resultado":  "PASA",
+        "observado":  "status 400"
+    }
+]

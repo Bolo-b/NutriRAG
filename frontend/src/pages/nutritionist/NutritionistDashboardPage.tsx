@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import CreateInvitationPanel from '../../components/CreateInvitationPanel';
 import DashboardLayout from '../../components/DashboardLayout';
+import LogsByDayChart from '../../components/charts/LogsByDayChart';
+import PatientsWeekChart from '../../components/charts/PatientsWeekChart';
 import StatCard from '../../components/StatCard';
 import { useAuth } from '../../hooks/useAuth';
 import { fetchNutritionistOverview } from '../../services/nutritionistData';
 import type { NutritionistOverview } from '../../types/data';
 import { MEAL_LABELS, firstName, formatDate, formatDateTime, formatItem } from '../../utils/format';
+import { navLinksFor } from '../../utils/nav';
 
-const NUTRITIONIST_LINKS = [{ to: '/nutriologo', label: 'Inicio' }];
+const NUTRITIONIST_LINKS = navLinksFor('nutritionist');
 
 export default function NutritionistDashboardPage() {
   const { profile } = useAuth();
@@ -66,6 +69,16 @@ export default function NutritionistDashboardPage() {
               <StatCard label="Con registros en 7 días" value={activeLast7} />
               <StatCard label="Registros en 7 días" value={logsLast7} />
               <StatCard label="Sin plan activo" value={withoutPlan} />
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-sage-100">
+                <h2 className="mb-3 text-lg font-semibold text-slate-800">Comidas por paciente (7 días)</h2>
+                <PatientsWeekChart patients={overview.patients} />
+              </div>
+              <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-sage-100">
+                <LogsByDayChart logs={overview.chartLogs} title="Comidas de todos tus pacientes por día (7 días)" />
+              </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">

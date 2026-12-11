@@ -110,3 +110,46 @@ values
   ('60000000-0000-4000-8000-000000000020', '50000000-0000-4000-8000-000000000303', 'Fruta', 1, 'porción', false),
   ('60000000-0000-4000-8000-000000000021', '50000000-0000-4000-8000-000000000501', 'Café con leche', 1, 'taza', false)
 on conflict (id) do nothing;
+
+-- Administrador demo (cuenta ficticia). Se crea con el trigger como paciente y despuÃ©s se cambia el rol con permisos de la base.
+insert into auth.users (
+  id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  email_change_token_current, reauthentication_token, instance_id
+)
+values (
+  '10000000-0000-4000-8000-000000000009', 'authenticated', 'authenticated', 'admin.demo@example.com',
+  extensions.crypt('NutriDemo2026!', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}',
+  '{"role":"patient","full_name":"Administrador Demo","consent":"true"}', now(), now(), '', '', '', '', '', '',
+  '00000000-0000-0000-0000-000000000000'
+)
+on conflict (id) do nothing;
+
+insert into auth.identities (id, user_id, identity_data, provider, provider_id, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id,
+  jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true, 'phone_verified', false),
+  'email', u.id::text, now(), now(), now()
+from auth.users u
+where u.email = 'admin.demo@example.com'
+on conflict do nothing;
+
+delete from public.patients where id = '10000000-0000-4000-8000-000000000009';
+update public.profiles set role = 'admin' where id = '10000000-0000-4000-8000-000000000009';
+
+-- Solicitudes de atenciÃ³n (ficticias): una abierta y una resuelta
+insert into public.tickets (id, patient_id, nutritionist_id, created_by, level, priority, status, summary, nutritionist_response, resolved_at)
+values
+  ('70000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 3, 'media', 'abierto', 'Dudas sobre cambiar el pollo por pescado en la comida (caso ficticio).', null, null),
+  ('70000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', 3, 'baja', 'resuelto', 'Pregunta sobre horarios de las colaciones (caso ficticio).', 'Revisado en la consulta de demostraciÃ³n.', now() - interval '1 day')
+on conflict (id) do nothing;
+
+-- Biblioteca educativa (contenido ficticio de ejemplo)
+insert into public.educational_content (id, author_id, title, summary, source_name, source_url, tags, status, reviewed_by, reviewed_at)
+values
+  ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'CÃ³mo armar un plato equilibrado (ejemplo)', 'Idea general para combinar verduras, proteÃ­na y cereales en cada comida. Material ficticio de demostraciÃ³n.', 'Material de demostraciÃ³n', null, array['plato', 'ejemplo'], 'aprobado', '10000000-0000-4000-8000-000000000001', now()),
+  ('80000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'HidrataciÃ³n diaria: ideas simples (ejemplo)', 'Ideas para llevar agua durante el dÃ­a sin metas obsesivas. Material ficticio de demostraciÃ³n.', 'Material de demostraciÃ³n', null, array['agua', 'ejemplo'], 'aprobado', '10000000-0000-4000-8000-000000000001', now()),
+  ('80000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Colaciones saludables (borrador)', 'Borrador pendiente de revisiÃ³n por la nutriÃ³loga. No debe mostrarse a pacientes.', 'Borrador interno', null, array['colaciones'], 'pendiente', null, null)
+on conflict (id) do nothing;
+
