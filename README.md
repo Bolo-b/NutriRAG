@@ -88,7 +88,14 @@ Los archivos de ejemplo no contienen valores reales:
 Nunca subir `.env`, `.env.local` ni claves reales. La clave `service_role` de Supabase solo se usa en el servidor o en n8n.
 
 ## Base de datos
-Pendiente de implementar en la fase 2. Las migraciones se ubicarán en `supabase/migrations/` y los datos ficticios de prueba en `supabase/seed.sql`.
+La base de datos está implementada en Supabase con migraciones versionadas en `supabase/migrations/` (0001 a 0009) y datos ficticios en `supabase/seed.sql` (un nutriólogo, cinco pacientes y una cuenta administradora de demostración).
+
+- **Contratos de API:** [docs/architecture/contratos-api.md](docs/architecture/contratos-api.md)
+- **Diagrama entidad-relación:** [docs/diagrams/er-diagram.md](docs/diagrams/er-diagram.md)
+- **Revisión de RLS, permisos y secretos:** [docs/security/revision-rls-y-secretos.md](docs/security/revision-rls-y-secretos.md)
+- **Configuración de Supabase:** [docs/setup-supabase.md](docs/setup-supabase.md)
+
+Las tablas clínicas tienen RLS activo. `documents_rag` no tiene acceso de clientes y `match_documents` solo se ejecuta con `service_role`. La migración `0009` endurece permisos de funciones y límites del bucket; el equipo debe aplicarla en el proyecto compartido antes de la demostración. La contraseña de las cuentas demo está documentada en el seed como **solo para demostración** y debe cambiarse si el repositorio se hace público.
 
 ## Integrantes y responsabilidades
 

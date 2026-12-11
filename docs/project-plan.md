@@ -92,12 +92,12 @@ gantt
 | Repositorio, frontend y n8n con Docker Compose | Equipo | 09/12 | Completado |
 | Migraciones 0001 a 0004 y RLS en Supabase | Integrante B | 09/12 | Completado (aplicadas en el proyecto compartido) |
 | Autenticación, registro y rutas por rol | Integrante A | 09/12 | Completado (probado por el usuario; falta evidencia en `docs/testing/`) |
-| Contratos de API y arquitectura | Equipo | 10/12 | Pendiente |
-| Datos ficticios en `supabase/seed.sql` | Integrante B | 10/12 | Pendiente |
+| Contratos de API y arquitectura | Equipo | 10/12 | Contratos completados en `docs/architecture/contratos-api.md`; diagrama de arquitectura pendiente |
+| Datos ficticios en `supabase/seed.sql` | Integrante B | 10/12 | Completado; seed revisado y sin codificación rota |
 | Paneles del paciente y del nutriólogo con datos reales | Integrante A | 11/12 | Pendiente |
 | Registro de comidas por texto | Integrantes A y B | 11/12 | Pendiente. **En riesgo** |
 | Vinculación por invitación en la interfaz | Integrantes A y B | 11/12 | Pendiente. **En riesgo** |
-| Diagramas UML, entidad-relación y de arquitectura | Equipo | 11/12 | Pendiente |
+| Diagramas UML, entidad-relación y de arquitectura | Equipo | 11/12 | En curso; diagrama entidad-relación listo en `docs/diagrams/`; UML y arquitectura pendientes |
 | Documento PDF universitario | Equipo | 11/12 | Pendiente. Sin datos inventados |
 | README y matriz de pruebas con resultados reales | Equipo | 11/12 | Pendiente |
 | Video demostrativo (máximo 5 minutos) | Equipo | 11/12 | Pendiente |
@@ -153,9 +153,9 @@ Nombres y roles finales: pendientes de confirmar por el equipo. Se completan en 
 
 | Fase | Descripción | Estado |
 |------|-------------|--------|
-| 1 | Planeación y arquitectura | En curso. Falta contratos de API y diagrama de arquitectura |
+| 1 | Planeación y arquitectura | En curso. Contratos de API listos en `docs/architecture/contratos-api.md`; falta diagrama de arquitectura |
 | 2 | Infraestructura | Completada en su mayoría. Pendiente backend y workflows de n8n exportados |
-| 3 | Funcionalidades principales | En curso. Autenticación completada; paneles, seed, registro y vinculación pendientes |
+| 3 | Funcionalidades principales | En curso. Autenticación, paneles, seed, registro de comidas y vinculación implementados; pruebas de interfaz y revisiones pendientes |
 | 4 | Inteligencia artificial | Pendiente |
 | 5 | Funcionalidades complementarias | Pendiente |
 | 6 | Pruebas y entrega | Pendiente |
