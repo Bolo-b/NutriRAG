@@ -108,9 +108,12 @@ if (hardening) {
       hardeningSql.includes('update storage.buckets'),
       'falta la actualización de storage.buckets',
     );
+    assert(hardeningSql.includes('public = false'), 'el bucket debe seguir siendo privado');
     assert(hardeningSql.includes('file_size_limit'), 'falta file_size_limit');
     assert(hardeningSql.includes('allowed_mime_types'), 'falta allowed_mime_types');
-    assert(hardeningSql.includes('application/pdf'), 'falta application/pdf');
+    for (const mime of ['application/pdf', 'text/plain', 'text/markdown']) {
+      assert(hardeningSql.includes(mime), `falta el MIME ${mime}`);
+    }
   });
 }
 
