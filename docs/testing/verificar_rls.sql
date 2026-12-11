@@ -45,14 +45,19 @@ where routine_schema = 'public'
   and routine_name = 'match_documents'
 order by grantee, privilege_type;
 
--- 6. RPC ejecutables por anon o PUBLIC.
--- Esperado: 0 filas para las funciones de negocio.
-select routine_name, grantee, privilege_type
-from information_schema.routine_privileges
-where routine_schema = 'public'
-  and privilege_type = 'EXECUTE'
-  and grantee in ('anon', 'PUBLIC')
-order by routine_name, grantee;
+-- 6. RPC de negocio ejecutables por anon o PUBLIC (excluye trigger functions).
+-- Esperado: 0 filas. Las trigger functions pueden conservar EXECUTE de PUBLIC;
+-- no se invocan como RPC porque devuelven trigger.
+select rp.routine_name, rp.grantee, rp.privilege_type
+from information_schema.routine_privileges rp
+join information_schema.routines r
+  on r.routine_schema = rp.routine_schema
+ and r.routine_name = rp.routine_name
+where rp.routine_schema = 'public'
+  and rp.privilege_type = 'EXECUTE'
+  and rp.grantee in ('anon', 'PUBLIC')
+  and r.data_type <> 'trigger'
+order by rp.routine_name, rp.grantee;
 
 -- 7. Configuración del bucket de documentos.
 -- Esperado: public = false, file_size_limit = 10485760,
@@ -94,11 +99,15 @@ where schemaname = 'public'
   )
 order by tablename, policyname;
 
--- 10. Funciones con EXECUTE para PUBLIC o anon (revisión general).
--- Esperado después de 0009: solo funciones internas que el equipo decida exponer.
-select routine_name, grantee
-from information_schema.routine_privileges
-where routine_schema = 'public'
-  and privilege_type = 'EXECUTE'
-  and grantee in ('PUBLIC', 'anon')
-order by routine_name, grantee;
+-- 10. Funciones de negocio con EXECUTE para PUBLIC o anon (revisión general).
+-- Esperado después de 0009: 0 filas. Las trigger functions se excluyen.
+select rp.routine_name, rp.grantee
+from information_schema.routine_privileges rp
+join information_schema.routines r
+  on r.routine_schema = rp.routine_schema
+ and r.routine_name = rp.routine_name
+where rp.routine_schema = 'public'
+  and rp.privilege_type = 'EXECUTE'
+  and rp.grantee in ('PUBLIC', 'anon')
+  and r.data_type <> 'trigger'
+order by rp.routine_name, rp.grantee;
