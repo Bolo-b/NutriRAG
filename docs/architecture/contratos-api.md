@@ -83,7 +83,7 @@ Perfil común de todos los usuarios. Se crea automáticamente con el trigger `ha
 | `created_at` | `timestamptz` | no | `now()` |
 | `updated_at` | `timestamptz` | no | `now()`, actualizado por trigger |
 
-**RLS:** lectura propia y de la contraparte vinculada (`profiles_select_linked`); lectura total para administradores; actualización propia y por administradores. El trigger `protect_profile_fields` impide cambiar el rol desde la aplicación y impide que un usuario desactive su propia cuenta.
+**RLS:** lectura propia y de la contraparte vinculada (`profiles_select_linked`); lectura total para administradores; actualización propia y por administradores. El trigger `protect_profile_fields` impide cambiar el rol desde la aplicación y impide que un usuario desactive su propia cuenta, con los mensajes `El rol no puede modificarse desde la aplicación.` y `No puedes cambiar el estado de tu propia cuenta.`
 
 **Operaciones del frontend:** `select` del perfil propio, `update` de `full_name`; panel de administración: `select` de todos los perfiles y `update` de `is_active`.
 
@@ -112,7 +112,7 @@ Datos de paciente. `id` comparte el identificador de `profiles`.
 | `created_at` | `timestamptz` | no | `now()` |
 | `updated_at` | `timestamptz` | no | `now()` |
 
-**RLS:** el paciente ve su propia fila; el nutriólogo ve pacientes vinculados. `consent_accepted_at` no se puede actualizar desde el cliente (`revoke update`).
+**RLS:** el paciente ve su propia fila; el nutriólogo ve pacientes vinculados. `consent_accepted_at` no se puede actualizar desde el cliente (`revoke update`). Si el registro no envía `consent: "true"`, el trigger rechaza la creación con `Debes aceptar el aviso de privacidad para registrarte como paciente.`
 
 ### 2.4 `public.patient_nutritionist_relationships`
 
@@ -632,7 +632,7 @@ El frontend usa Supabase Auth directamente; no hay endpoints propios de autentic
 
 | Verificación | Comando | Resultado |
 |--------------|---------|-----------|
-| Invariantes de RLS, permisos, seed y entregables | `node docs/testing/verificar_parte2.mjs` | 29/29 en la revisión estática de la rama |
+| Invariantes de RLS, permisos, seed y entregables | `node docs/testing/verificar_parte2.mjs` | 30/30 en la revisión estática de la rama |
 | TypeScript | `cd frontend && npm run typecheck` | Ver resultado en el pull request |
 | Build de producción | `cd frontend && npm run build` | Ver resultado en el pull request |
 | Pruebas de API contra Supabase | `docs/testing/pruebas_autorizacion.ps1` y `pruebas_0007.ps1` | Resultados reales en `docs/testing/matriz-pruebas.md` |

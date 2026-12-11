@@ -303,6 +303,16 @@ check('los contratos documentan las RPC y sus parámetros', () => {
   }
 });
 
+check('los mensajes de error de las migraciones están documentados', () => {
+  const contracts = readFileSync(join(ROOT, 'docs/architecture/contratos-api.md'), 'utf8');
+  const messages = [...allRawSql.matchAll(/raise exception '([^']+)'/g)].map(
+    (match) => match[1],
+  );
+  assert(messages.length > 0, 'no se encontraron raise exception en las migraciones');
+  const missing = messages.filter((message) => !contracts.includes(message));
+  assert(missing.length === 0, `faltan mensajes: ${missing.join(' | ')}`);
+});
+
 check('el diagrama ER incluye todas las tablas', () => {
   const markdown = readFileSync(join(ROOT, 'docs/diagrams/er-diagram.md'), 'utf8');
   const plantuml = readFileSync(join(ROOT, 'docs/diagrams/er-diagram.puml'), 'utf8');

@@ -62,7 +62,7 @@ En **Project Settings → API**:
    ```bash
    node docs/testing/verificar_parte2.mjs
    ```
-   Debe terminar con `29/29 verificaciones pasan.` Esto valida las migraciones versionadas, no que `0009` ya esté aplicada en Supabase; para eso usar `verificar_rls.sql`.
+   Debe terminar con `30/30 verificaciones pasan.` Esto valida las migraciones versionadas, no que `0009` ya esté aplicada en Supabase; para eso usar `verificar_rls.sql`.
 8. Los contratos de las tablas y RPC están en `docs/architecture/contratos-api.md`; el diagrama ER está en `docs/diagrams/er-diagram.md`.
 
 ## 6. Reglas de seguridad que deben conservarse

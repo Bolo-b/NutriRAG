@@ -127,7 +127,7 @@ Las credenciales usadas para clonar y consultar GitHub no se imprimieron en la d
 ```text
 $ node docs/testing/verificar_parte2.mjs
 ...
-29/29 verificaciones pasan.
+30/30 verificaciones pasan.
 ```
 
 El verificador comprueba:
@@ -142,7 +142,7 @@ El verificador comprueba:
 8. Ausencia de políticas administrativas sobre tablas clínicas.
 9. Codificación del seed y presencia de un nutriólogo y cinco pacientes ficticios.
 10. Existencia de contratos, diagrama ER y este documento.
-11. Coincidencia de RPC, parámetros, tablas y las 111 columnas en la documentación.
+11. Coincidencia de RPC, parámetros, tablas, las 111 columnas y los mensajes de `raise exception` en la documentación.
 12. Ausencia de secretos reales (incluidos `.env.example`, `sb_secret_` y `sb_publishable_`), `.env`, llaves privadas y archivos de credenciales versionados.
 13. Ausencia de `service_role` en `frontend/`.
 

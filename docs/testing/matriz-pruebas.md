@@ -139,10 +139,10 @@ Alcance: migraciones `0001` a `0009`, `supabase/seed.sql` y archivos versionados
 | SEC-01 | Secretos de producción en archivos versionados | Ninguno; contraseña demo intencional en `seed.sql` | Ninguno de producción | PASA |
 | SEC-02 | `.env` reales o llaves privadas versionadas | Ninguno | Ninguno | PASA |
 | SEC-03 | `service_role` en `frontend/` | Ninguna | Ninguna | PASA |
-| DOC-01 | Contratos de API y diagrama ER | Existen; tablas y columnas coinciden | Existen; 13 tablas y 111 columnas; 29/29 comprobaciones | PASA (tipos y cardinalidad: revisión manual) |
+| DOC-01 | Contratos de API y diagrama ER | Existen; tablas y columnas coinciden | Existen; 13 tablas y 111 columnas; 30/30 comprobaciones | PASA (tipos y cardinalidad: revisión manual) |
 | DB-08 | El verificador detecta regresiones | Las 8 mutaciones deben fallar | 8/8 mutaciones detectadas (grants, bucket, RLS, ER y secretos) | PASA |
 
-**Resumen: 29 de 29 verificaciones estáticas pasan; 8 de 8 mutaciones de regresión fueron detectadas.**
+**Resumen: 30 de 30 verificaciones estáticas pasan; 8 de 8 mutaciones de regresión fueron detectadas.**
 
 Pendiente de ejecución real antes de la demostración:
 
