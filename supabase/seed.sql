@@ -111,7 +111,7 @@ values
   ('60000000-0000-4000-8000-000000000021', '50000000-0000-4000-8000-000000000501', 'Café con leche', 1, 'taza', false)
 on conflict (id) do nothing;
 
--- Administrador demo (cuenta ficticia). Se crea con el trigger como paciente y despuÃ©s se cambia el rol con permisos de la base.
+-- Administrador demo (cuenta ficticia). Se crea con el trigger como paciente y después se cambia el rol con permisos de la base.
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -138,18 +138,18 @@ on conflict do nothing;
 delete from public.patients where id = '10000000-0000-4000-8000-000000000009';
 update public.profiles set role = 'admin' where id = '10000000-0000-4000-8000-000000000009';
 
--- Solicitudes de atenciÃ³n (ficticias): una abierta y una resuelta
+-- Solicitudes de atención (ficticias): una abierta y una resuelta
 insert into public.tickets (id, patient_id, nutritionist_id, created_by, level, priority, status, summary, nutritionist_response, resolved_at)
 values
   ('70000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000001', 3, 'media', 'abierto', 'Dudas sobre cambiar el pollo por pescado en la comida (caso ficticio).', null, null),
-  ('70000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', 3, 'baja', 'resuelto', 'Pregunta sobre horarios de las colaciones (caso ficticio).', 'Revisado en la consulta de demostraciÃ³n.', now() - interval '1 day')
+  ('70000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', '20000000-0000-4000-8000-000000000003', 3, 'baja', 'resuelto', 'Pregunta sobre horarios de las colaciones (caso ficticio).', 'Revisado en la consulta de demostración.', now() - interval '1 day')
 on conflict (id) do nothing;
 
 -- Biblioteca educativa (contenido ficticio de ejemplo)
 insert into public.educational_content (id, author_id, title, summary, source_name, source_url, tags, status, reviewed_by, reviewed_at)
 values
-  ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'CÃ³mo armar un plato equilibrado (ejemplo)', 'Idea general para combinar verduras, proteÃ­na y cereales en cada comida. Material ficticio de demostraciÃ³n.', 'Material de demostraciÃ³n', null, array['plato', 'ejemplo'], 'aprobado', '10000000-0000-4000-8000-000000000001', now()),
-  ('80000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'HidrataciÃ³n diaria: ideas simples (ejemplo)', 'Ideas para llevar agua durante el dÃ­a sin metas obsesivas. Material ficticio de demostraciÃ³n.', 'Material de demostraciÃ³n', null, array['agua', 'ejemplo'], 'aprobado', '10000000-0000-4000-8000-000000000001', now()),
-  ('80000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Colaciones saludables (borrador)', 'Borrador pendiente de revisiÃ³n por la nutriÃ³loga. No debe mostrarse a pacientes.', 'Borrador interno', null, array['colaciones'], 'pendiente', null, null)
+  ('80000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'Cómo armar un plato equilibrado (ejemplo)', 'Idea general para combinar verduras, proteína y cereales en cada comida. Material ficticio de demostración.', 'Material de demostración', null, array['plato', 'ejemplo'], 'aprobado', '10000000-0000-4000-8000-000000000001', now()),
+  ('80000000-0000-4000-8000-000000000002', '10000000-0000-4000-8000-000000000001', 'Hidratación diaria: ideas simples (ejemplo)', 'Ideas para llevar agua durante el día sin metas obsesivas. Material ficticio de demostración.', 'Material de demostración', null, array['agua', 'ejemplo'], 'aprobado', '10000000-0000-4000-8000-000000000001', now()),
+  ('80000000-0000-4000-8000-000000000003', '10000000-0000-4000-8000-000000000001', 'Colaciones saludables (borrador)', 'Borrador pendiente de revisión por la nutrióloga. No debe mostrarse a pacientes.', 'Borrador interno', null, array['colaciones'], 'pendiente', null, null)
 on conflict (id) do nothing;
 

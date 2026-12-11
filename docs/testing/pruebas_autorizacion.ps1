@@ -91,7 +91,7 @@ $r = Invoke-Api 'Patch' "$base/rest/v1/profiles?id=eq.$($P.p2)" (Hdr $tokP1) @{ 
 $check = (Invoke-Api 'Get' "$base/rest/v1/profiles?select=full_name&id=eq.$($P.p2)" (Hdr $tokP2)).body | ConvertFrom-Json
 Add-Result 'S-10' 'Paciente 1 intenta modificar el perfil del paciente 2' 'Sin cambios en el perfil del paciente 2' "nombre actual: $($check[0].full_name)" ($check[0].full_name -eq 'Paciente Demo Dos')
 
-# NutriÃ³loga: solo sus pacientes vinculados
+# Nutrióloga: solo sus pacientes vinculados
 $r = Invoke-Api 'Get' "$base/rest/v1/food_logs?select=id,patient_id" (Hdr $tokNut)
 $rows = @(($r.body | ConvertFrom-Json))
 $p5Visible = @($rows | Where-Object { $_.patient_id -eq $P.p5 }).Count
@@ -109,7 +109,7 @@ $r = Invoke-Api 'Post' "$base/rest/v1/rpc/create_invitation" (Hdr $tokNut) @{ p_
 $code = [string]($r.body | ConvertFrom-Json)
 Add-Result 'S-14' 'Nutrologa genera una invitacion' 'Codigo de 64 caracteres' "status $($r.status); longitud $($code.Length)" ($r.status -eq 200 -and $code.Length -eq 64)
 
-# Paciente 5 canjea la invitaciÃ³n (flujo de vinculaciÃ³n) y luego la deja terminada para restaurar el estado demo
+# Paciente 5 canjea la invitación (flujo de vinculación) y luego la deja terminada para restaurar el estado demo
 $r = Invoke-Api 'Post' "$base/rest/v1/rpc/redeem_invitation" (Hdr $tokP5) @{ p_code = $code }
 Add-Result 'S-15' 'Paciente 5 canjea la invitacion' 'Vinculacion creada' "status $($r.status) $($r.body)" ($r.status -eq 200)
 
