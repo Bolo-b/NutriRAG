@@ -42,9 +42,9 @@ grant execute on function public.admin_platform_stats() to authenticated, servic
 
 -- Recuperación RAG: solo n8n/backend con service_role. Se reafirma por si otra
 -- migración o un grant manual hubiera ampliado el privilegio.
-revoke execute on function public.match_documents(extensions.vector, uuid, integer, double precision)
+revoke execute on function public.match_documents(vector, uuid, integer, double precision)
 from public, anon, authenticated;
-grant execute on function public.match_documents(extensions.vector, uuid, integer, double precision)
+grant execute on function public.match_documents(vector, uuid, integer, double precision)
 to service_role;
 
 -- El bucket ya era privado; se añaden los límites que la aplicación valida para
