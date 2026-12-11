@@ -83,6 +83,30 @@ Capturas: se tomaron en la ejecución del navegador y no se guardaron en el repo
 |----|--------|-----------|
 | B-01 | `npm run typecheck` y `npm run build` en `frontend/` | PASA. Sin errores de TypeScript; advertencia de tamaño de bundle (529 kB), no bloqueante |
 
+## 2.1 Pruebas de las pantallas nuevas y migración 0007 (ejecutadas el 10/12)
+
+Script de API: `docs/testing/pruebas_0007.ps1`. Resultados: `docs/testing/resultados_pruebas_0007.json`.
+
+| ID | Requisito | Prueba | Resultado obtenido | Resultado |
+|----|-----------|--------|--------------------|-----------|
+| AD-01 | Panel de administración | Administrador demo consulta estadísticas agregadas | HTTP 200 con conteos (usuarios, vinculados, planes, registros 7 días, solicitudes abiertas) | PASA |
+| AD-02 | Seguridad / roles | Paciente consulta estadísticas de administrador | HTTP 400, rechazado | PASA |
+| AD-03 | Panel de administración | Administrador lista usuarios (nombre, rol, estado) | 8 perfiles listados | PASA |
+| AD-04 | Privacidad | Administrador consulta registros de comidas individuales | 0 registros visibles (sin datos clínicos) | PASA |
+| T-01 | Tickets | Paciente sin vinculación crea una solicitud | HTTP 400, rechazado | PASA |
+| T-02 | Tickets | Paciente vinculado crea una solicitud | HTTP 200 (tras corregir la política RLS de inserción, migración 0008) | PASA |
+| T-03 | Alertas y tickets | Nutrióloga ve solicitudes abiertas | Solicitudes visibles | PASA |
+| R-01 | Reportes | Nutrióloga genera reporte de 7 días | HTTP 200 | PASA |
+| R-02 | Reportes | Contenido del reporte | 4 comidas y 3 días con registros (paciente demo 1) | PASA |
+| R-03 | Reportes / roles | Paciente intenta generar un reporte | HTTP 400, rechazado | PASA |
+| B-01 | Biblioteca | Paciente consulta contenido educativo | Solo 2 aprobados; 0 pendientes visibles | PASA |
+| B-02 | Biblioteca | Nutrióloga consulta contenido | Pendientes y aprobados visibles (3) | PASA |
+| P-01 | Planes | Paciente intenta activar un plan | HTTP 400, rechazado | PASA |
+
+Interfaz (navegador, sin errores de consola): landing con sección de planes y suscripciones; panel de administración y configuración con la cuenta administradora; panel del nutriólogo con 2 gráficas (pacientes por semana y comidas por día) y páginas de planes, alertas, reportes y biblioteca; panel del paciente con 1 gráfica (comidas por día, 7 días) y páginas de plan, solicitudes, biblioteca y configuración. Todas cargaron con datos reales. Queda pendiente probar en la interfaz las acciones de escritura de estas pantallas nuevas (crear borrador y subir documento, responder un ticket, generar un reporte desde el botón, aprobar contenido) y activar/desactivar usuarios.
+
+**Resumen API 0007: 13 de 13 pasan** (la corrida inicial detectó la falta de política de inserción en tickets; se corrigió con la migración 0008).
+
 ## 4. Pruebas pendientes (no ejecutadas)
 
 Estas pruebas no se han ejecutado y no se marcan como exitosas:
