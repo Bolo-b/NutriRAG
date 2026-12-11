@@ -40,7 +40,7 @@
 | `food_log_items` | Sí | paciente dueño, nutriólogo vinculado | `authenticated` | Escritura a través del registro padre |
 | `tickets` | Sí | paciente, nutriólogo | `authenticated` | Inserción de paciente en `0008` |
 | `reports` | Sí | nutriólogo dueño | `authenticated` | Sin `insert` de cliente; RPC definer |
-| `educational_content` | Sí | aprobado o autor; revisión de nutriólogo | `authenticated` | Paciente solo ve `aprobado` |
+| `educational_content` | Sí | aprobado o autor; revisión de nutriólogo | `authenticated` | Paciente solo ve `aprobado`; nutriólogo ve aprobados y propios |
 
 El script verifica que cada `create table public.*` de las migraciones tenga su `alter table ... enable row level security`. Si se añade una tabla sin RLS, el script falla.
 
@@ -85,7 +85,17 @@ El script verifica que cada `create table public.*` de las migraciones tenga su 
 
 `supabase/seed.sql` contiene la contraseña `NutriDemo2026!` para las cuentas ficticias. Está documentada como **solo para demostración** y el repositorio es privado. Si el repositorio se hace público o se reutiliza fuera de la demostración, hay que cambiar la contraseña de las cuentas demo o eliminar las cuentas antes de publicar. La contraseña no debe reutilizarse en cuentas reales.
 
-### H-06 (residual, riesgo bajo): `are_linked` es una función interna ejecutable por usuarios autenticados
+### H-06 (residual, riesgo bajo): RLS protege filas, no columnas
+
+**Estado:** riesgo de integridad, no de confidencialidad. Las políticas RLS deciden qué filas puede tocar un usuario, pero no limitan qué columnas puede cambiar en un `update` directo. Ejemplos:
+
+- `tickets_update_nutritionist` permite al nutriólogo actualizar su ticket; el frontend solo envía `nutritionist_response`, `status` y `priority`, pero un cliente manipulado podría intentar cambiar otras columnas de sus propios tickets.
+- `educational_content_review_nutritionist` permite a un nutriólogo actualizar contenido si conoce el id; el frontend solo envía `status`, `reviewed_by` y `reviewed_at`.
+- `nutritional_plans_update_nutritionist` permite actualizar columnas del plan propio; la aplicación usa `set_active_plan` para el estado y crea borradores por inserción.
+
+**Recomendación:** si el equipo quiere defensa en profundidad, una migración futura puede revocar `update` de tabla y conceder permisos por columna (`grant update (nutritionist_response, status, priority) on public.tickets to authenticated`) o mover las escrituras a RPC con validación explícita. No se incluyó en `0009` porque requiere probar cada flujo de escritura contra el proyecto compartido y no es un riesgo de exposición de datos.
+
+### H-07 (residual, riesgo bajo): `are_linked` es una función interna ejecutable por usuarios autenticados
 
 `are_linked(uuid, uuid)` es `security definer` y se usa en políticas RLS. Después de `0009` solo `authenticated` y `service_role` pueden ejecutarla. Devuelve un booleano para dos UUID dados; un usuario autenticado que conozca ambos identificadores podría comprobar si existe una vinculación. No expone nombres, datos clínicos ni listados. Se mantiene así porque las políticas RLS la necesitan; si el equipo quiere eliminar también esa señal, se puede evaluar convertirla en `security invoker` en una migración futura y repetir las pruebas de RLS.
 

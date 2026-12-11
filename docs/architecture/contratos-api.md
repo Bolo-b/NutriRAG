@@ -63,7 +63,7 @@ El frontend no debe mostrar el mensaje crudo de PostgreSQL. Cada servicio traduc
 | `food_logs` / `food_log_items` | — | propios | pacientes vinculados | — | total |
 | `tickets` | — | propios | propios | — | total |
 | `reports` | — | — | propios | — | total |
-| `educational_content` | — | aprobados | todos | — | total |
+| `educational_content` | — | aprobados | aprobados y propios | — | total |
 | `match_documents` | — | — | — | — | sí |
 
 Los administradores **no** tienen políticas de lectura sobre tablas clínicas. Solo consultan conteos agregados mediante `admin_platform_stats()` y perfiles mediante `profiles_select_admin`.
@@ -310,7 +310,7 @@ Biblioteca educativa con revisión humana.
 | `created_at` | `timestamptz` | no | `now()` |
 | `updated_at` | `timestamptz` | no | `now()` |
 
-**RLS:** un paciente ve solo contenido `aprobado`; un nutriólogo ve todo y puede crear y revisar contenido. El frontend registra `reviewed_by` y `reviewed_at` al aprobar o rechazar.
+**RLS:** un paciente ve solo contenido `aprobado`; un nutriólogo ve el contenido aprobado y el que él mismo creó, y puede crear y revisar contenido. El frontend registra `reviewed_by` y `reviewed_at` al aprobar o rechazar. En la práctica, la política de `select` no muestra a un nutriólogo el contenido pendiente de otro nutriólogo; la política de `update` sí permite revisarlo si se conoce el id.
 
 ## 3. Funciones RPC
 

@@ -110,6 +110,11 @@ Nombres de los integrantes: pendiente de completar por el equipo.
 
 ## Documentación
 - [Plan del proyecto](docs/project-plan.md)
+- [Contratos de API](docs/architecture/contratos-api.md)
+- [Diagrama entidad-relación](docs/diagrams/er-diagram.md)
+- [Revisión de RLS, permisos y secretos](docs/security/revision-rls-y-secretos.md)
+- [Configuración de Supabase](docs/setup-supabase.md)
+- [Matriz de pruebas](docs/testing/matriz-pruebas.md)
 - [Guía de contribución](CONTRIBUTING.md)
 - [Instrucciones para Claude Code](CLAUDE.md)
 
