@@ -2,7 +2,7 @@
 
 Plataforma de acompañamiento nutricional con inteligencia artificial que conecta a nutriólogos y pacientes. Proyecto final de la asignatura **Administración de Empresas de Software**.
 
-> Estado: **base del proyecto (fase 1-2)**. La aplicación se desarrolla por fases; ver [docs/project-plan.md](docs/project-plan.md).
+> Estado: **MVP en desarrollo (fase 3)**. La aplicación se desarrolla por fases; ver [docs/project-plan.md](docs/project-plan.md) y la [matriz de pruebas](docs/testing/matriz-pruebas.md).
 
 ## Descripción
 NutriCompanion es un asistente conversacional disponible 24/7 que:
@@ -19,7 +19,7 @@ La inteligencia artificial es un **complemento** del nutriólogo, nunca un susti
 - Aplicar RAG, automatizaciones con n8n y seguridad desde el inicio.
 
 ## Funcionalidades previstas
-Las funcionalidades marcadas como pendientes aún no están implementadas.
+Las funcionalidades marcadas como pendientes aún no están implementadas o no tienen pruebas completas. Los resultados reales están en la [matriz de pruebas](docs/testing/matriz-pruebas.md).
 
 - [ ] Autenticación y roles (paciente, nutriólogo, administrador)
 - [ ] Vinculación segura paciente-nutriólogo
@@ -88,7 +88,14 @@ Los archivos de ejemplo no contienen valores reales:
 Nunca subir `.env`, `.env.local` ni claves reales. La clave `service_role` de Supabase solo se usa en el servidor o en n8n.
 
 ## Base de datos
-Pendiente de implementar en la fase 2. Las migraciones se ubicarán en `supabase/migrations/` y los datos ficticios de prueba en `supabase/seed.sql`.
+La base de datos está implementada en Supabase con migraciones versionadas en `supabase/migrations/` (0001 a 0009) y datos ficticios en `supabase/seed.sql` (un nutriólogo, cinco pacientes y una cuenta administradora de demostración).
+
+- **Contratos de API:** [docs/architecture/contratos-api.md](docs/architecture/contratos-api.md)
+- **Diagrama entidad-relación:** [docs/diagrams/er-diagram.md](docs/diagrams/er-diagram.md)
+- **Revisión de RLS, permisos y secretos:** [docs/security/revision-rls-y-secretos.md](docs/security/revision-rls-y-secretos.md)
+- **Configuración de Supabase:** [docs/setup-supabase.md](docs/setup-supabase.md)
+
+Las tablas clínicas tienen RLS activo. `documents_rag` no tiene acceso de clientes y `match_documents` solo se ejecuta con `service_role`. La migración `0009` endurece permisos de funciones y límites del bucket; el equipo debe aplicarla en el proyecto compartido antes de la demostración. La contraseña de las cuentas demo está documentada en el seed como **solo para demostración** y debe cambiarse si el repositorio se hace público.
 
 ## Integrantes y responsabilidades
 
@@ -103,8 +110,12 @@ Nombres de los integrantes: pendiente de completar por el equipo.
 
 ## Documentación
 - [Plan del proyecto](docs/project-plan.md)
+- [Contratos de API](docs/architecture/contratos-api.md)
+- [Diagrama entidad-relación](docs/diagrams/er-diagram.md)
+- [Revisión de RLS, permisos y secretos](docs/security/revision-rls-y-secretos.md)
+- [Configuración de Supabase](docs/setup-supabase.md)
+- [Matriz de pruebas](docs/testing/matriz-pruebas.md)
 - [Guía de contribución](CONTRIBUTING.md)
-- [Instrucciones para Claude Code](CLAUDE.md)
 
 ## Evidencias
 Pendientes. Se añadirán capturas y resultados reales de pruebas conforme se implementen las funcionalidades.

@@ -1,0 +1,238 @@
+@startuml NutriCompanion_ER
+' Diagrama entidad-relación generado a partir de supabase/migrations/0001-0009.
+' No editar una migración aplicada: agregar una migración nueva y actualizar este archivo.
+title NutriCompanion (NutriRAG) — Diagrama entidad-relación
+hide circle
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #F4FBF7
+  BorderColor #2F6F55
+  HeaderBackgroundColor #DDF2E6
+}
+skinparam note {
+  BackgroundColor #FFF8D9
+  BorderColor #B7A24A
+}
+
+entity "auth.users\n(externo)" as auth_users {
+  * id : uuid <<PK>>
+  --
+  email : text
+}
+
+entity "public.profiles" as profiles {
+  * id : uuid <<PK,FK>>
+  --
+  role : user_role
+  full_name : text
+  is_active : boolean
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.nutritionists" as nutritionists {
+  * id : uuid <<PK,FK>>
+  --
+  professional_license : text
+  clinic_name : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.patients" as patients {
+  * id : uuid <<PK,FK>>
+  --
+  consent_accepted_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.patient_nutritionist_relationships" as relationships {
+  * id : uuid <<PK>>
+  --
+  patient_id : uuid <<FK>>
+  nutritionist_id : uuid <<FK>>
+  status : text
+  started_at : timestamptz
+  ended_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.invitations" as invitations {
+  * id : uuid <<PK>>
+  --
+  nutritionist_id : uuid <<FK>>
+  code_hash : text <<UK>>
+  expires_at : timestamptz
+  redeemed_by : uuid <<FK>>
+  redeemed_at : timestamptz
+  created_at : timestamptz
+}
+
+entity "public.nutritional_plans" as plans {
+  * id : uuid <<PK>>
+  --
+  patient_id : uuid <<FK>>
+  nutritionist_id : uuid <<FK>>
+  title : text
+  version : integer
+  status : text
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.plan_documents" as plan_documents {
+  * id : uuid <<PK>>
+  --
+  uploaded_by : uuid <<FK>>
+  patient_id : uuid <<FK>>
+  plan_id : uuid <<FK>>
+  scope : text
+  file_name : text
+  mime_type : text
+  size_bytes : integer
+  storage_path : text <<UK>>
+  version : integer
+  status : text
+  approved_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.documents_rag" as documents_rag {
+  * id : uuid <<PK>>
+  --
+  plan_document_id : uuid <<FK>>
+  patient_id : uuid <<FK>>
+  scope : text
+  chunk_index : integer
+  content : text
+  embedding : "vector(1536)"
+  plan_version : integer
+  is_current : boolean
+  metadata : jsonb
+  created_at : timestamptz
+}
+
+entity "public.food_logs" as food_logs {
+  * id : uuid <<PK>>
+  --
+  patient_id : uuid <<FK>>
+  logged_at : timestamptz
+  meal_type : text
+  input_method : text
+  notes : text
+  uncertainty_level : text
+  client_request_id : text <<UK>>
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+entity "public.food_log_items" as food_log_items {
+  * id : uuid <<PK>>
+  --
+  food_log_id : uuid <<FK>>
+  food_name : text
+  quantity : "numeric(8,2)"
+  unit : text
+  is_estimated : boolean
+  created_at : timestamptz
+}
+
+entity "public.tickets" as tickets {
+  * id : uuid <<PK>>
+  --
+  patient_id : uuid <<FK>>
+  nutritionist_id : uuid <<FK>>
+  created_by : uuid <<FK>>
+  level : smallint
+  priority : text
+  status : text
+  summary : text
+  nutritionist_response : text
+  created_at : timestamptz
+  updated_at : timestamptz
+  resolved_at : timestamptz
+}
+
+entity "public.reports" as reports {
+  * id : uuid <<PK>>
+  --
+  patient_id : uuid <<FK>>
+  nutritionist_id : uuid <<FK>>
+  period_days : integer
+  content : jsonb
+  generated_by : text
+  created_at : timestamptz
+}
+
+entity "public.educational_content" as educational_content {
+  * id : uuid <<PK>>
+  --
+  author_id : uuid <<FK>>
+  title : text
+  summary : text
+  source_name : text
+  source_url : text
+  tags : text[]
+  status : text
+  reviewed_by : uuid <<FK>>
+  reviewed_at : timestamptz
+  created_at : timestamptz
+  updated_at : timestamptz
+}
+
+auth_users ||--|| profiles : "1:1"
+profiles ||--o| nutritionists : rol nutritionist
+profiles ||--o| patients : rol patient
+patients ||--o{ relationships : paciente
+nutritionists ||--o{ relationships : nutriologo
+nutritionists ||--o{ invitations : crea
+patients |o--o{ invitations : canjea
+patients ||--o{ plans : recibe
+nutritionists ||--o{ plans : crea
+patients |o--o{ plan_documents : documentos
+nutritionists ||--o{ plan_documents : sube
+plans |o--o{ plan_documents : adjuntos
+plan_documents ||--o{ documents_rag : fragmentos
+patients |o--o{ documents_rag : contexto
+patients ||--o{ food_logs : registra
+food_logs ||--o{ food_log_items : contiene
+patients ||--o{ tickets : solicita
+nutritionists ||--o{ tickets : atiende
+profiles ||--o{ tickets : created_by
+patients ||--o{ reports : reporte
+nutritionists ||--o{ reports : genera
+nutritionists ||--o{ educational_content : autor
+nutritionists |o--o{ educational_content : revisa
+
+note right of relationships
+  Único parcial:
+  (patient_id, nutritionist_id)
+  cuando status = 'active'
+end note
+
+note right of plans
+  Único parcial:
+  un plan activo por patient_id
+  cuando status = 'active'
+end note
+
+note right of food_logs
+  Único:
+  (patient_id, client_request_id)
+  para idempotencia
+end note
+
+note bottom of documents_rag
+  RLS activo, sin políticas de cliente.
+  REVOKE ALL a anon/authenticated.
+  Solo service_role y match_documents.
+end note
+
+note bottom of invitations
+  Solo se guarda code_hash (SHA-256).
+  El código en claro se devuelve una vez.
+end note
+@enduml

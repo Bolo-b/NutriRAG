@@ -1,7 +1,7 @@
 # Matriz de pruebas: NutriCompanion
 
 Fecha de ejecución: 10 de diciembre de 2026.
-Entorno: proyecto de Supabase compartido del equipo (migraciones 0001 a 0005 y `supabase/seed.sql` aplicados), frontend en modo desarrollo (`npm run dev`) y build de producción sin errores de TypeScript.
+Entorno: proyecto de Supabase compartido del equipo (migraciones 0001 a 0008 y `supabase/seed.sql` aplicados; `0009` pendiente), frontend en modo desarrollo (`npm run dev`) y build de producción sin errores de TypeScript.
 
 Esta matriz solo incluye pruebas **ejecutadas**. Las pruebas no ejecutadas aparecen en la sección 4 como pendientes. Ningún resultado se marcó como exitoso sin haberse ejecutado.
 
@@ -81,7 +81,7 @@ Capturas: se tomaron en la ejecución del navegador y no se guardaron en el repo
 
 | ID | Prueba | Resultado |
 |----|--------|-----------|
-| B-01 | `npm run typecheck` y `npm run build` en `frontend/` | PASA. Sin errores de TypeScript; advertencia de tamaño de bundle (529 kB), no bloqueante |
+| B-01 | `npm run typecheck` y `npm run build` en `frontend/` | PASA. Sin errores de TypeScript; advertencia de tamaño de bundle (529 kB en la corrida inicial; 1,013.68 kB en la verificación de la Parte 2), no bloqueante |
 
 ## 2.1 Pruebas de las pantallas nuevas y migración 0007 (ejecutadas el 10/12)
 
@@ -120,3 +120,33 @@ Estas pruebas no se han ejecutado y no se marcan como exitosas:
 - **Pruebas de los workflows de n8n, RAG, reportes, alertas, Telegram y registro multimodal.** Aún no existen.
 - **Pruebas de la vinculación por Telegram y de las reglas de escalamiento.** Aún no existen.
 - **Pruebas unitarias del frontend.** Aún no existen.
+
+## 5. Verificación estática de base de datos y seguridad (Parte 2)
+
+Fecha: 10 de diciembre de 2026.
+Script: `docs/testing/verificar_parte2.mjs`.
+Alcance: migraciones `0001` a `0009`, `supabase/seed.sql` y archivos versionados. No se ejecutó SQL contra el proyecto compartido en esta sesión.
+
+| ID | Verificación | Resultado esperado | Resultado obtenido | Resultado |
+|----|--------------|--------------------|--------------------|-----------|
+| DB-01 | RLS en todas las tablas `public` | 13 de 13 con RLS | 13 de 13 | PASA |
+| DB-02 | `documents_rag` sin acceso de clientes | `revoke all` y sin políticas | Cumple | PASA |
+| DB-03 | `match_documents` solo para `service_role` | Revocada de `public`, `anon` y `authenticated` | Cumple | PASA |
+| DB-04 | RPC sin `EXECUTE` para `PUBLIC`/`anon` | Migración `0009` con revocaciones | Cumple de forma estática | PASA (estática) |
+| DB-05 | Bucket `plan-documents` con límites | 10 MiB y MIME PDF/texto/Markdown | Configurado en `0009` | PASA (estática) |
+| DB-06 | Administradores sin lectura clínica | Sin políticas admin en tablas clínicas | Cumple | PASA |
+| DB-07 | Seed ficticio y legible | 1 nutriólogo, 5 pacientes, sin mojibake | Cumple | PASA |
+| SEC-01 | Secretos de producción en archivos versionados | Ninguno; contraseña demo intencional en `seed.sql` | Ninguno de producción | PASA |
+| SEC-02 | `.env` reales o llaves privadas versionadas | Ninguno | Ninguno | PASA |
+| SEC-03 | `service_role` en `frontend/` | Ninguna | Ninguna | PASA |
+| DOC-01 | Contratos de API y diagrama ER | Existen; tablas y columnas coinciden | Existen; 13 tablas y 111 columnas; 30/30 comprobaciones | PASA (tipos y cardinalidad: revisión manual) |
+| DB-08 | El verificador detecta regresiones | Las 9 mutaciones deben fallar | 9/9 mutaciones detectadas (grants, bucket, RLS, ER, secretos y mensajes) | PASA |
+
+**Resumen: 30 de 30 verificaciones estáticas pasan; 9 de 9 mutaciones de regresión fueron detectadas.**
+
+Pendiente de ejecución real antes de la demostración:
+
+- Aplicar `supabase/migrations/0009_endurecer_permisos_funciones.sql` en el proyecto compartido.
+- Repetir las pruebas de autorización de la sección 1 para confirmar que `anon` recibe 403 al invocar RPC.
+- Probar una subida permitida y una rechazada por tipo/tamaño en el bucket `plan-documents`.
+- Las pruebas de interfaz del formulario de comidas, la vinculación y la recuperación de contraseña siguen **pendientes** (U-14b, U-15, U-20 y las acciones de escritura de las pantallas nuevas). No se marcan como exitosas en esta matriz.

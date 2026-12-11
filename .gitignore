@@ -13,6 +13,8 @@ coverage/
 !frontend/.env.example
 *.pem
 *.key
+key.txt
+credentials*.txt
 
 # Datos de n8n y Docker locales
 n8n/data/
