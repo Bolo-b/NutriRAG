@@ -94,9 +94,9 @@ gantt
 | Autenticación, registro y rutas por rol | Integrante A | 09/12 | Completado (probado por el usuario; falta evidencia en `docs/testing/`) |
 | Contratos de API y arquitectura | Equipo | 10/12 | Contratos completados en `docs/architecture/contratos-api.md`; diagrama de arquitectura pendiente |
 | Datos ficticios en `supabase/seed.sql` | Integrante B | 10/12 | Completado; seed revisado y sin codificación rota |
-| Paneles del paciente y del nutriólogo con datos reales | Integrante A | 11/12 | Pendiente |
-| Registro de comidas por texto | Integrantes A y B | 11/12 | Pendiente. **En riesgo** |
-| Vinculación por invitación en la interfaz | Integrantes A y B | 11/12 | Pendiente. **En riesgo** |
+| Paneles del paciente y del nutriólogo con datos reales | Integrante A | 11/12 | Implementado; pruebas de interfaz con pendientes (ver matriz) |
+| Registro de comidas por texto | Integrantes A y B | 11/12 | Implementado; pruebas de interfaz con pendientes (ver matriz) |
+| Vinculación por invitación en la interfaz | Integrantes A y B | 11/12 | Implementado; pruebas de interfaz con pendientes (ver matriz) |
 | Diagramas UML, entidad-relación y de arquitectura | Equipo | 11/12 | En curso; diagrama entidad-relación listo en `docs/diagrams/`; UML y arquitectura pendientes |
 | Documento PDF universitario | Equipo | 11/12 | Pendiente. Sin datos inventados |
 | README y matriz de pruebas con resultados reales | Equipo | 11/12 | Pendiente |
