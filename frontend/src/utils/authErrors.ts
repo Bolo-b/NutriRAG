@@ -10,5 +10,11 @@ const MENSAJES: Record<string, string> = {
 };
 
 export function traducirErrorAuth(message: string): string {
+  if (/security purposes|rate limit|too many/i.test(message)) {
+    return 'Espera un momento antes de volver a intentarlo.';
+  }
+  if (/email.*invalid/i.test(message)) {
+    return 'El correo no es válido para registrarse. Usa una dirección real.';
+  }
   return MENSAJES[message] ?? 'No fue posible completar la operación. Intenta de nuevo.';
 }
