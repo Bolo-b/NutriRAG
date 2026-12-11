@@ -7,6 +7,9 @@ import LoginPage from './pages/LoginPage';
 import PlaceholderDashboardPage from './pages/PlaceholderDashboardPage';
 import RegisterPage from './pages/RegisterPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import FoodLogPage from './pages/patient/FoodLogPage';
+import PatientDashboardPage from './pages/patient/PatientDashboardPage';
+import NutritionistDashboardPage from './pages/nutritionist/NutritionistDashboardPage';
 
 export default function App() {
   return (
@@ -23,7 +26,15 @@ export default function App() {
             path="/paciente"
             element={
               <ProtectedRoute allowedRoles={['patient']}>
-                <PlaceholderDashboardPage title="Panel del paciente" />
+                <PatientDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/paciente/registro-comidas"
+            element={
+              <ProtectedRoute allowedRoles={['patient']}>
+                <FoodLogPage />
               </ProtectedRoute>
             }
           />
@@ -31,7 +42,7 @@ export default function App() {
             path="/nutriologo"
             element={
               <ProtectedRoute allowedRoles={['nutritionist']}>
-                <PlaceholderDashboardPage title="Panel del nutriólogo" />
+                <NutritionistDashboardPage />
               </ProtectedRoute>
             }
           />
