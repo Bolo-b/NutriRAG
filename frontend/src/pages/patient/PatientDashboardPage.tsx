@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from '../../components/DashboardLayout';
+import LogsByDayChart from '../../components/charts/LogsByDayChart';
 import RedeemInvitationForm from '../../components/RedeemInvitationForm';
 import StatCard from '../../components/StatCard';
 import { useAuth } from '../../hooks/useAuth';
 import { fetchPatientOverview } from '../../services/patientData';
 import type { PatientOverview } from '../../types/data';
 import { MEAL_LABELS, firstName, formatDateTime, formatItem } from '../../utils/format';
+import { navLinksFor } from '../../utils/nav';
 
-const PATIENT_LINKS = [
-  { to: '/paciente', label: 'Inicio' },
-  { to: '/paciente/registro-comidas', label: 'Registro de comidas' },
-];
+const PATIENT_LINKS = navLinksFor('patient');
 
 export default function PatientDashboardPage() {
   const { user, profile } = useAuth();
@@ -71,6 +70,10 @@ export default function PatientDashboardPage() {
                 value={overview.nutritionistName ? 'Vinculado' : 'Sin vincular'}
                 hint={overview.nutritionistName ?? 'Usa un código de invitación'}
               />
+            </div>
+
+            <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-sage-100">
+              <LogsByDayChart logs={overview.weekLogs} title="Comidas registradas por día (últimos 7 días)" />
             </div>
 
             <div className="grid gap-6 lg:grid-cols-2">
