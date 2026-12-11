@@ -147,6 +147,19 @@ El verificador comprueba:
 
 La comprobación contra la base real se hace con `docs/testing/verificar_rls.sql`; cada consulta incluye su resultado esperado.
 
+**Prueba de mutaciones del verificador:** se alteró una copia temporal del repositorio de ocho formas distintas y el verificador falló en los ocho casos:
+
+1. `grant execute` de `match_documents` a `authenticated`.
+2. `file_size_limit = 999` en el bucket.
+3. `where id = 'otro-bucket'` en el bucket.
+4. `grant select on table public.documents_rag to authenticated`.
+5. Un JWT falso en `.env.example`.
+6. Una columna renombrada en el diagrama ER.
+7. Eliminar el `grant execute` de `create_invitation`.
+8. `alter table public.documents_rag disable row level security`.
+
+Esto demuestra que el verificador no solo pasa en el estado actual, sino que detecta las regresiones que dice cubrir. La copia temporal se eliminó y no forma parte del repositorio.
+
 ## 6. Lista de verificación de la Parte 2
 
 - [x] Revisar que ninguna tabla clínica quede sin RLS.
