@@ -148,7 +148,7 @@ El verificador comprueba:
 
 La comprobación contra la base real se hace con `docs/testing/verificar_rls.sql`; cada consulta incluye su resultado esperado.
 
-**Prueba de mutaciones del verificador:** se alteró una copia temporal del repositorio de ocho formas distintas y el verificador falló en los ocho casos:
+**Prueba de mutaciones del verificador:** se alteró una copia temporal del repositorio de nueve formas distintas y el verificador falló en los nueve casos:
 
 1. `grant execute` de `match_documents` a `authenticated`.
 2. `file_size_limit = 999` en el bucket.
@@ -158,6 +158,7 @@ La comprobación contra la base real se hace con `docs/testing/verificar_rls.sql
 6. Una columna renombrada en el diagrama ER.
 7. Eliminar el `grant execute` de `create_invitation`.
 8. `alter table public.documents_rag disable row level security`.
+9. Cambiar un mensaje de `raise exception` en los contratos.
 
 Esto demuestra que el verificador no solo pasa en el estado actual, sino que detecta las regresiones que dice cubrir. La copia temporal se eliminó y no forma parte del repositorio.
 
