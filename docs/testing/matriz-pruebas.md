@@ -45,17 +45,37 @@ Nota sobre la ejecución: la primera corrida del script tuvo un error de la herr
 
 ## 2. Pruebas de interfaz (ejecutadas en navegador)
 
-Navegador de prueba conectado a `http://127.0.0.1:5173`.
+Navegador de prueba conectado a `http://127.0.0.1:5173`, con la aplicación en modo desarrollo. El navegador de prueba tiene un ancho de ventana reducido.
 
 | ID | Requisito | Prueba | Resultado esperado | Resultado obtenido | Resultado |
 |----|-----------|--------|--------------------|--------------------|-----------|
 | U-01 | RF Autenticación | Iniciar sesión como paciente demo 1 | Redirección a `/paciente` | Redirección a `/paciente`; saludo "Hola, Paciente" | PASA |
-| U-02 | RF Panel del paciente | Ver panel del paciente con datos reales | Comidas de hoy, plan vigente y nutrióloga vinculada | 2 comidas de hoy; plan "Plan de alimentación equilibrado (demo)" versión 1; vinculada con "Nutrióloga Demo Ana" | PASA |
+| U-02 | RF Panel del paciente | Ver panel del paciente con datos reales | Comidas de hoy, plan vigente y nutrióloga vinculada | 2 comidas de hoy; plan vigente versión 1; vinculada con "Nutrióloga Demo Ana" | PASA |
 | U-03 | RF Autenticación | Cerrar sesión e iniciar como nutrióloga | Redirección a `/nutriologo` | Redirección a `/nutriologo`; saludo "Hola, Nutrióloga" | PASA |
 | U-04 | RF Panel del nutriólogo | Ver panel con pacientes y registros reales | 4 pacientes vinculados; 9 registros en 7 días; 0 sin plan | 4 pacientes; 3 con registros en 7 días; 9 registros; 0 sin plan; tabla y registros recientes con datos de la base | PASA |
 | U-05 | RF Panel del nutriólogo | Estado de paciente sin registros | Paciente 4 muestra "Sin registros" y 0 | "Sin registros" y 0 en la tabla | PASA |
+| U-06 | RF Registro de comidas | Guardar sin alimentos | Mensaje "Agrega al menos un alimento." | Mensaje mostrado | PASA |
+| U-07 | RF Registro de comidas | Agregar y quitar filas de alimentos | 2 filas al agregar; 1 al quitar | 2 filas; luego 1 fila | PASA |
+| U-08 | RF Registro de comidas por texto | Registrar una colación con un alimento, cantidad, unidad y notas | "Registro guardado." y el registro aparece en el historial | Mensaje "Registro guardado."; "Manzana (1 pieza)" y notas en el historial | PASA |
+| U-09 | RF Edición de registros | Editar notas de un registro y guardar | "Registro actualizado." y nota nueva visible | Mensaje "Registro actualizado."; nota "Editada U-09" visible. **No se verificó** que el formulario se llenara con los datos anteriores (la llamada se interrumpió antes de registrarlo) | PASA (parcial) |
+| U-10 | RF Eliminación de registros | Eliminar un registro con confirmación | Diálogo de confirmación y el registro desaparece | Diálogo aceptado; el registro desapareció | PASA |
+| U-11 | RF Validación de datos | Cantidad inválida ("abc") | Mensaje "La cantidad debe ser un número mayor que cero." | Mensaje mostrado; no se guardó | PASA |
+| U-12a | RF Vinculación | Canjear un código de longitud incorrecta | "El código de invitación debe tener 64 caracteres." | Mensaje mostrado | PASA |
+| U-12b | RF Vinculación | Canjear un código inexistente de 64 caracteres | "La invitación no es válida..." | Mensaje mostrado | PASA |
+| U-12c | RF Vinculación | Canjear un código válido generado por la nutrióloga | "Te vinculaste con tu nutriólogo." | Mensaje mostrado. Vinculación de prueba terminada después con SQL para restaurar el estado demo | PASA |
+| U-13 | RF Vinculación | Generar una invitación desde el panel y copiarla | Código de 64 caracteres; mensaje "Copiado" | Código de 64 caracteres generado. El navegador de prueba **no permite escribir en el portapapeles**; se añadió un mensaje de respaldo que sí aparece. El caso de copia exitosa **no se pudo probar** | PASA (parcial) |
+| U-14a | RF Registro de cuentas | Validaciones del formulario de registro (nombre, correo, contraseña corta, consentimiento) | Mensajes de validación | Los cuatro mensajes aparecen | PASA |
+| U-14b | RF Registro de cuentas | Registrar una cuenta nueva con un correo `@example.com` | Pantalla "Revisa tu correo" | **No se completó.** Auth rechaza el dominio `example.com` (`email_address_invalid`). Se mejoró el mensaje de error. Se requiere un correo real de prueba | PENDIENTE |
+| U-15 | RF Recuperación de contraseña | Solicitar enlace para una cuenta demo | Pantalla "Revisa tu correo" | **No se completó.** Auth respondió 429 (límite de envíos de correo) después de varios intentos. Se mejoró el mensaje de límite | PENDIENTE |
+| U-16 | RF Autenticación | Contraseña incorrecta | "Correo o contraseña incorrectos." | Mensaje mostrado | PASA |
+| U-17 | RF Rutas por rol | Paciente entra a `/nutriologo` | Redirección a `/paciente` | Redirigido a `/paciente` | PASA |
+| U-18 | RF Estados vacíos | Paciente sin vinculación ve el formulario de invitación | Formulario para canjear código | Formulario mostrado para el paciente 5 antes de vincularse. (Con la sesión del paciente 4 también se verificó el estado sin comidas de hoy) | PASA |
+| U-19 | RF Historial | Historial vacío | "Aún no tienes registros." | Mensaje mostrado para el paciente 4 | PASA |
+| U-20 | RF Diseño responsivo | Revisión en computadora, tableta y celular | Diseño adecuado en los tres tamaños | **No se completó.** El navegador de prueba no permite cambiar el tamaño de ventana. Solo se observó el ancho actual (estrecho) | PENDIENTE |
 
-Capturas: se tomaron en la ejecución del navegador. No se guardaron en el repositorio; se pueden regenerar ejecutando los mismos pasos.
+Resumen de la sesión de interfaz: 20 pruebas pasan (U-09 y U-13 son parciales), 3 quedan pendientes (U-14b, U-15 y U-20).
+
+Capturas: se tomaron en la ejecución del navegador y no se guardaron en el repositorio.
 
 ## 3. Verificaciones de build y tipos
 
@@ -67,12 +87,11 @@ Capturas: se tomaron en la ejecución del navegador. No se guardaron en el repos
 
 Estas pruebas no se han ejecutado y no se marcan como exitosas:
 
-- **Formulario de registro de comidas en la interfaz** (agregar alimentos, validaciones de la pantalla, confirmación de guardado). La lógica se probó por API (F-01 a F-05), pero no el formulario.
-- **Eliminar un registro desde la interfaz** (botón y confirmación del navegador).
-- **Canjear una invitación desde la interfaz** (campo de código y mensajes de error).
-- **Generar una invitación desde la interfaz** (botón y copia del código).
-- **Recuperación de contraseña** (envío de correo y restablecimiento). Requiere acceso al correo del usuario.
-- **Registro de una cuenta nueva desde la interfaz** (reportado por el usuario como probado; falta guardar la evidencia aquí).
+- **Registro de una cuenta nueva desde la interfaz (U-14b).** Auth rechaza `example.com`. Se necesita un correo real de prueba. El registro reportado por el usuario en su propia cuenta no tiene evidencia guardada aquí.
+- **Recuperación de contraseña (U-15).** Auth limitó los envíos. Repetir después de la espera, con un correo real.
+- **Copia exitosa de la invitación al portapapeles.** El navegador de prueba no lo permite. Probar en un navegador normal.
+- **Diseño responsivo (U-20).** Requiere cambiar el tamaño de ventana.
+- **Verificar los campos prellenados al editar (parte de U-09)** y **estados de carga** en la interfaz.
 - **Pruebas de carga y de límites de solicitudes.**
 - **Pruebas de los workflows de n8n, RAG, reportes, alertas, Telegram y registro multimodal.** Aún no existen.
 - **Pruebas de la vinculación por Telegram y de las reglas de escalamiento.** Aún no existen.
