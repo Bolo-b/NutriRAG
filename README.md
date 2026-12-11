@@ -116,7 +116,6 @@ Nombres de los integrantes: pendiente de completar por el equipo.
 - [Configuración de Supabase](docs/setup-supabase.md)
 - [Matriz de pruebas](docs/testing/matriz-pruebas.md)
 - [Guía de contribución](CONTRIBUTING.md)
-- [Instrucciones para Claude Code](CLAUDE.md)
 
 ## Evidencias
 Pendientes. Se añadirán capturas y resultados reales de pruebas conforme se implementen las funcionalidades.
