@@ -90,7 +90,7 @@ gantt
 |-----------|-------------|-----------|--------|
 | Análisis, plan y alcance | Equipo | 09/12 | Completado |
 | Repositorio, frontend y n8n con Docker Compose | Equipo | 09/12 | Completado |
-| Migraciones 0001 a 0004 y RLS en Supabase | Integrante B | 09/12 | Completado (aplicadas en el proyecto compartido) |
+| Migraciones 0001 a 0008 y RLS en Supabase | Integrante B | 09/12 | Completado (aplicadas en el proyecto compartido); `0009` pendiente |
 | Autenticación, registro y rutas por rol | Integrante A | 09/12 | Completado (probado por el usuario; falta evidencia en `docs/testing/`) |
 | Contratos de API y arquitectura | Equipo | 10/12 | Contratos completados en `docs/architecture/contratos-api.md`; diagrama de arquitectura pendiente |
 | Datos ficticios en `supabase/seed.sql` | Integrante B | 10/12 | Completado; seed revisado y sin codificación rota |
