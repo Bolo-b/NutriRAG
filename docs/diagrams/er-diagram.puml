@@ -189,14 +189,14 @@ profiles ||--o| patients : rol patient
 patients ||--o{ relationships : paciente
 nutritionists ||--o{ relationships : nutriologo
 nutritionists ||--o{ invitations : crea
-patients ||--o{ invitations : canjea
+patients |o--o{ invitations : canjea
 patients ||--o{ plans : recibe
 nutritionists ||--o{ plans : crea
-patients ||--o{ plan_documents : documentos
+patients |o--o{ plan_documents : documentos
 nutritionists ||--o{ plan_documents : sube
-plans ||--o{ plan_documents : adjuntos
+plans |o--o{ plan_documents : adjuntos
 plan_documents ||--o{ documents_rag : fragmentos
-patients ||--o{ documents_rag : contexto
+patients |o--o{ documents_rag : contexto
 patients ||--o{ food_logs : registra
 food_logs ||--o{ food_log_items : contiene
 patients ||--o{ tickets : solicita
@@ -205,7 +205,7 @@ profiles ||--o{ tickets : created_by
 patients ||--o{ reports : reporte
 nutritionists ||--o{ reports : genera
 nutritionists ||--o{ educational_content : autor
-nutritionists ||--o{ educational_content : revisa
+nutritionists |o--o{ educational_content : revisa
 
 note right of relationships
   Único parcial:

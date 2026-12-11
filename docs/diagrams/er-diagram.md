@@ -18,14 +18,14 @@ erDiagram
     PATIENTS ||--o{ PATIENT_NUTRITIONIST_RELATIONSHIPS : "paciente"
     NUTRITIONISTS ||--o{ PATIENT_NUTRITIONIST_RELATIONSHIPS : "nutriologo"
     NUTRITIONISTS ||--o{ INVITATIONS : "crea"
-    PATIENTS ||--o{ INVITATIONS : "canjea"
+    PATIENTS |o--o{ INVITATIONS : "canjea"
     PATIENTS ||--o{ NUTRITIONAL_PLANS : "recibe"
     NUTRITIONISTS ||--o{ NUTRITIONAL_PLANS : "crea"
-    PATIENTS ||--o{ PLAN_DOCUMENTS : "documentos del paciente"
+    PATIENTS |o--o{ PLAN_DOCUMENTS : "documentos del paciente"
     NUTRITIONISTS ||--o{ PLAN_DOCUMENTS : "sube"
-    NUTRITIONAL_PLANS ||--o{ PLAN_DOCUMENTS : "adjuntos"
+    NUTRITIONAL_PLANS |o--o{ PLAN_DOCUMENTS : "adjuntos"
     PLAN_DOCUMENTS ||--o{ DOCUMENTS_RAG : "fragmentos"
-    PATIENTS ||--o{ DOCUMENTS_RAG : "contexto"
+    PATIENTS |o--o{ DOCUMENTS_RAG : "contexto"
     PATIENTS ||--o{ FOOD_LOGS : "registra"
     FOOD_LOGS ||--o{ FOOD_LOG_ITEMS : "contiene"
     PATIENTS ||--o{ TICKETS : "solicita"
@@ -34,7 +34,7 @@ erDiagram
     PATIENTS ||--o{ REPORTS : "reporte"
     NUTRITIONISTS ||--o{ REPORTS : "genera"
     NUTRITIONISTS ||--o{ EDUCATIONAL_CONTENT : "autor"
-    NUTRITIONISTS ||--o{ EDUCATIONAL_CONTENT : "revisa"
+    NUTRITIONISTS |o--o{ EDUCATIONAL_CONTENT : "revisa"
 
     AUTH_USERS {
         uuid id PK
