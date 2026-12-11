@@ -15,7 +15,7 @@
 | `documents_rag` sin acceso de clientes | Cumple: `revoke all` y sin políticas |
 | `match_documents` solo para `service_role` | Cumple: revocada de `public`, `anon` y `authenticated` |
 | Administradores sin lectura de tablas clínicas | Cumple: solo `profiles` y conteos agregados |
-| RPC abiertas a `anon` por privilegio `PUBLIC` | Corregido en `0009` |
+| RPC con privilegio `PUBLIC` no revocado | Corregido en `0009` |
 | Bucket `plan-documents` con límite de tamaño y MIME | Corregido en `0009` |
 | Secretos reales en archivos versionados | Ninguno encontrado |
 | `.env` reales o llaves privadas versionadas | Ninguno |

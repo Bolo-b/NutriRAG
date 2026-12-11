@@ -108,7 +108,7 @@ entity "public.documents_rag" as documents_rag {
   scope : text
   chunk_index : integer
   content : text
-  embedding : vector(1536)
+  embedding : "vector(1536)"
   plan_version : integer
   is_current : boolean
   metadata : jsonb
@@ -134,7 +134,7 @@ entity "public.food_log_items" as food_log_items {
   --
   food_log_id : uuid <<FK>>
   food_name : text
-  quantity : numeric(8,2)
+  quantity : "numeric(8,2)"
   unit : text
   is_estimated : boolean
   created_at : timestamptz

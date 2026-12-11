@@ -578,11 +578,11 @@ admin_platform_stats() returns jsonb
 {
   "usuarios_total": 7,
   "nutriologos": 1,
-  "pacientes": 6,
+  "pacientes": 5,
   "cuentas_inactivas": 0,
   "vinculaciones_activas": 4,
   "planes_activos": 4,
-  "registros_de_comidas_7_dias": 9,
+  "registros_de_comidas_7_dias": 10,
   "solicitudes_abiertas": 1,
   "contenido_pendiente_revision": 1
 }

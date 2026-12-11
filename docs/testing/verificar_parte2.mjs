@@ -92,14 +92,13 @@ if (hardening) {
   const hardeningSql = normalize(hardening.sql);
 
   for (const rpc of RPC_FUNCTIONS) {
+    const revokedFrom = rpc === 'match_documents' ? 'public, anon, authenticated' : 'public, anon';
     check(`0009 revoca ${rpc} de PUBLIC y anon`, () => {
       assert(
-        hardeningSql.includes(`revoke execute on function public.${rpc}`),
-        `falta revoke execute on function public.${rpc}`,
-      );
-      assert(
-        /from public, anon/.test(hardeningSql),
-        'los revoke deben incluir PUBLIC y anon',
+        new RegExp(
+          `revoke execute on function public\\.${rpc}\\([^)]*\\)\\s+from ${revokedFrom};`,
+        ).test(hardeningSql),
+        `falta revoke execute on function public.${rpc}(...) from ${revokedFrom}`,
       );
     });
   }
