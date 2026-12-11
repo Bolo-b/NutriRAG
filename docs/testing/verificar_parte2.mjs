@@ -147,7 +147,7 @@ if (hardening) {
     });
   }
 
-  check('0009 no concede funciones endurecidas a anon o PUBLIC', () => {
+  check('0009 no concede funciones endurecidas a roles no autorizados', () => {
     for (const { name } of HARDENED_FUNCTIONS) {
       const grants = [
         ...allSql.matchAll(
@@ -155,8 +155,11 @@ if (hardening) {
         ),
       ].map((match) => match[1].trim());
       for (const grant of grants) {
+        const forbidden = name === 'match_documents'
+          ? /\b(anon|public|authenticated)\b/
+          : /\b(anon|public)\b/;
         assert(
-          !/\b(anon|public)\b/.test(grant),
+          !forbidden.test(grant),
           `${name} no debe concederse a ${grant}`,
         );
       }
