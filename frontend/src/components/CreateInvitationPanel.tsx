@@ -22,8 +22,12 @@ export default function CreateInvitationPanel() {
 
   async function handleCopy() {
     if (!code) return;
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+    } catch {
+      setError('No pudimos copiar automáticamente. Selecciona el código y cópialo manualmente.');
+    }
   }
 
   return (

@@ -83,6 +83,19 @@ export async function createFoodLog(input: FoodLogInput): Promise<void> {
   if (error) throw new Error('No pudimos guardar el registro. Revisa los datos e intenta de nuevo.');
 }
 
+export async function updateFoodLog(logId: string, input: FoodLogInput): Promise<void> {
+  const supabase = requireSupabase();
+  const { error } = await supabase.rpc('update_food_log', {
+    p_log_id: logId,
+    p_logged_at: input.loggedAt,
+    p_meal_type: input.mealType,
+    p_notes: input.notes,
+    p_items: input.items,
+  });
+
+  if (error) throw new Error('No pudimos actualizar el registro. Revisa los datos e intenta de nuevo.');
+}
+
 export async function deleteFoodLog(logId: string): Promise<void> {
   const supabase = requireSupabase();
   const { error } = await supabase.from('food_logs').delete().eq('id', logId);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import DashboardLayout from '../../components/DashboardLayout';
 import { useAuth } from '../../hooks/useAuth';
-import { createFoodLog, deleteFoodLog, fetchFoodLogs } from '../../services/patientData';
+import { createFoodLog, deleteFoodLog, fetchFoodLogs, updateFoodLog } from '../../services/patientData';
 import type { FoodLog, FoodLogItemInput, MealType } from '../../types/data';
 import { MEAL_LABELS, formatDateTime, formatItem, toLocalInputValue } from '../../utils/format';
 
@@ -73,6 +73,7 @@ export default function FoodLogPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!user) return;
@@ -92,6 +93,32 @@ export default function FoodLogPage() {
     setRows((previous) => previous.map((row, i) => (i === index ? { ...row, [field]: value } : row)));
   }
 
+  function resetForm() {
+    setEditingId(null);
+    setMealType('desayuno');
+    setLoggedAt(toLocalInputValue(new Date()));
+    setNotes('');
+    setRows([emptyItem()]);
+    setFormError(null);
+  }
+
+  function startEdit(log: FoodLog) {
+    setSuccess(null);
+    setFormError(null);
+    setEditingId(log.id);
+    setMealType(log.meal_type);
+    setLoggedAt(toLocalInputValue(new Date(log.logged_at)));
+    setNotes(log.notes ?? '');
+    setRows(
+      log.food_log_items.map((item) => ({
+        food_name: item.food_name,
+        quantity: item.quantity === null ? '' : String(item.quantity),
+        unit: item.unit ?? '',
+      })),
+    );
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSuccess(null);
@@ -102,17 +129,18 @@ export default function FoodLogPage() {
     }
     setFormError(null);
     setSubmitting(true);
-    createFoodLog({
+    const payload = {
       loggedAt: new Date(loggedAt).toISOString(),
       mealType,
       notes,
       items: result.items,
-    })
+    };
+    const wasEditing = editingId;
+    const operation = wasEditing ? updateFoodLog(wasEditing, payload) : createFoodLog(payload);
+    operation
       .then(async () => {
-        setSuccess('Registro guardado.');
-        setNotes('');
-        setRows([emptyItem()]);
-        setLoggedAt(toLocalInputValue(new Date()));
+        setSuccess(wasEditing ? 'Registro actualizado.' : 'Registro guardado.');
+        resetForm();
         await load();
       })
       .catch((err: unknown) => {
@@ -141,9 +169,13 @@ export default function FoodLogPage() {
     <DashboardLayout links={PATIENT_LINKS}>
       <div className="grid gap-8 lg:grid-cols-5">
         <section className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-sage-100 lg:col-span-2">
-          <h1 className="text-xl font-bold text-sage-700">Registrar comida</h1>
+          <h1 className="text-xl font-bold text-sage-700">
+            {editingId ? 'Editar comida' : 'Registrar comida'}
+          </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Escribe lo que consumiste. Puedes registrar comidas pasadas cambiando la fecha y hora.
+            {editingId
+              ? 'Cambia los datos necesarios y guarda. Los alimentos se reemplazan por los de esta lista.'
+              : 'Escribe lo que consumiste. Puedes registrar comidas pasadas cambiando la fecha y hora.'}
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-4">
@@ -238,13 +270,28 @@ export default function FoodLogPage() {
               </p>
             )}
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-lg bg-sage-600 px-4 py-2.5 font-semibold text-white hover:bg-sage-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {submitting ? 'Guardando...' : 'Guardar registro'}
-            </button>
+            <div className="flex gap-3">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex-1 rounded-lg bg-sage-600 px-4 py-2.5 font-semibold text-white hover:bg-sage-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? 'Guardando...' : editingId ? 'Guardar cambios' : 'Guardar registro'}
+              </button>
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetForm();
+                    setSuccess(null);
+                  }}
+                  disabled={submitting}
+                  className="rounded-lg border border-slate-300 px-4 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  Cancelar edición
+                </button>
+              )}
+            </div>
           </form>
         </section>
 
@@ -277,14 +324,24 @@ export default function FoodLogPage() {
                       </p>
                       {log.notes && <p className="mt-1 text-sm italic text-slate-500">{log.notes}</p>}
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleDelete(log.id)}
-                      disabled={deletingId === log.id}
-                      className="shrink-0 rounded-lg border border-red-200 px-3 py-1 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
-                    >
-                      {deletingId === log.id ? 'Eliminando...' : 'Eliminar'}
-                    </button>
+                    <div className="flex shrink-0 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => startEdit(log)}
+                        disabled={deletingId === log.id}
+                        className="rounded-lg border border-sage-600 px-3 py-1 text-sm font-medium text-sage-700 hover:bg-sage-50 disabled:opacity-60"
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete(log.id)}
+                        disabled={deletingId === log.id}
+                        className="rounded-lg border border-red-200 px-3 py-1 text-sm text-red-700 hover:bg-red-50 disabled:opacity-60"
+                      >
+                        {deletingId === log.id ? 'Eliminando...' : 'Eliminar'}
+                      </button>
+                    </div>
                   </div>
                 </li>
               ))}
