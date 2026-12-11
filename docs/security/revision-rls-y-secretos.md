@@ -126,7 +126,7 @@ Las credenciales usadas para clonar y consultar GitHub no se imprimieron en la d
 ```text
 $ node docs/testing/verificar_parte2.mjs
 ...
-24/24 verificaciones pasan.
+25/25 verificaciones pasan.
 ```
 
 El verificador comprueba:

@@ -131,6 +131,17 @@ check('documents_rag no tiene acceso de clientes', () => {
     !/create policy [a-z_]+ on public\.documents_rag/.test(allSql),
     'documents_rag no debe tener políticas para clientes',
   );
+  assert(
+    !/grant [^;]+ on public\.documents_rag to [^;]*(anon|authenticated|public)/.test(allSql),
+    'ninguna migración debe conceder acceso a documents_rag a clientes',
+  );
+});
+
+check('ninguna migración desactiva RLS', () => {
+  assert(
+    !/disable row level security/.test(allSql),
+    'se encontró un disable row level security en las migraciones',
+  );
 });
 
 check('match_documents solo se concede a service_role', () => {

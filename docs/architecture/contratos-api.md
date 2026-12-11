@@ -632,7 +632,7 @@ El frontend usa Supabase Auth directamente; no hay endpoints propios de autentic
 
 | Verificación | Comando | Resultado |
 |--------------|---------|-----------|
-| Invariantes de RLS, permisos, seed y entregables | `node docs/testing/verificar_parte2.mjs` | 24/24 en la revisión estática de la rama |
+| Invariantes de RLS, permisos, seed y entregables | `node docs/testing/verificar_parte2.mjs` | 25/25 en la revisión estática de la rama |
 | TypeScript | `cd frontend && npm run typecheck` | Ver resultado en el pull request |
 | Build de producción | `cd frontend && npm run build` | Ver resultado en el pull request |
 | Pruebas de API contra Supabase | `docs/testing/pruebas_autorizacion.ps1` y `pruebas_0007.ps1` | Resultados reales en `docs/testing/matriz-pruebas.md` |

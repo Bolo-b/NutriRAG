@@ -139,9 +139,9 @@ Alcance: migraciones `0001` a `0009`, `supabase/seed.sql` y archivos versionados
 | SEC-01 | Secretos de producción en archivos versionados | Ninguno; contraseña demo intencional en `seed.sql` | Ninguno de producción | PASA |
 | SEC-02 | `.env` reales o llaves privadas versionadas | Ninguno | Ninguno | PASA |
 | SEC-03 | `service_role` en `frontend/` | Ninguna | Ninguna | PASA |
-| DOC-01 | Contratos de API y diagrama ER | Existen y coinciden con migraciones | Existen; 24/24 comprobaciones | PASA |
+| DOC-01 | Contratos de API y diagrama ER | Existen y coinciden con migraciones | Existen; 25/25 comprobaciones | PASA |
 
-**Resumen: 24 de 24 verificaciones estáticas pasan.**
+**Resumen: 25 de 25 verificaciones estáticas pasan.**
 
 Pendiente de ejecución real antes de la demostración:
 
