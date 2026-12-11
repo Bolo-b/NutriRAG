@@ -136,7 +136,7 @@ Alcance: migraciones `0001` a `0009`, `supabase/seed.sql` y archivos versionados
 | DB-05 | Bucket `plan-documents` con límites | 10 MiB y MIME PDF/texto/Markdown | Configurado en `0009` | PASA (estática) |
 | DB-06 | Administradores sin lectura clínica | Sin políticas admin en tablas clínicas | Cumple | PASA |
 | DB-07 | Seed ficticio y legible | 1 nutriólogo, 5 pacientes, sin mojibake | Cumple | PASA |
-| SEC-01 | Secretos reales en archivos versionados | Ninguno | Ninguno | PASA |
+| SEC-01 | Secretos de producción en archivos versionados | Ninguno; contraseña demo intencional en `seed.sql` | Ninguno de producción | PASA |
 | SEC-02 | `.env` reales o llaves privadas versionadas | Ninguno | Ninguno | PASA |
 | SEC-03 | `service_role` en `frontend/` | Ninguna | Ninguna | PASA |
 | DOC-01 | Contratos de API y diagrama ER | Existen y coinciden con migraciones | Existen; 24/24 comprobaciones | PASA |

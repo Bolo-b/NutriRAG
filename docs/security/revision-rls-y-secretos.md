@@ -17,12 +17,12 @@
 | Administradores sin lectura de tablas clínicas | Cumple: solo `profiles` y conteos agregados |
 | RPC con privilegio `PUBLIC` no revocado | Corregido en `0009` |
 | Bucket `plan-documents` con límite de tamaño y MIME | Corregido en `0009` |
-| Secretos reales en archivos versionados | Ninguno encontrado |
+| Secretos de producción en archivos versionados | Ninguno; la contraseña demo de `seed.sql` es intencional y está marcada como solo para demostración |
 | `.env` reales o llaves privadas versionadas | Ninguno |
 | `service_role` en `frontend/` | Ninguna |
 | Texto con codificación rota en el seed | Corregido |
 
-**Conclusión:** las migraciones de la rama dejan la base de datos lista para la demostración en cuanto el equipo aplique `0009` y repita las pruebas de autorización. No se encontraron secretos reales en el repositorio.
+**Conclusión:** las migraciones de la rama dejan la base de datos lista para la demostración en cuanto el equipo aplique `0009` y repita las pruebas de autorización. No se encontraron secretos de producción en el repositorio; la contraseña de las cuentas demo está en `seed.sql`, es intencional y debe cambiarse si el repositorio se hace público.
 
 ## 2. Inventario de tablas y RLS
 
@@ -102,6 +102,7 @@ node docs/testing/verificar_parte2.mjs
 Resultados:
 
 - **No hay** `ghp_`, `github_pat_`, `sbp_`, `sk-` ni JWT reales en archivos versionados.
+- La contraseña `NutriDemo2026!` de `supabase/seed.sql` se excluye a propósito del escaneo de secretos de producción: es una credencial de demostración documentada, no una clave de servicio. Se trata en el hallazgo H-05.
 - **No hay** `.env`, `.env.local`, `*.pem` ni `*.key` versionados.
 - `key.txt` con las credenciales de GitHub/Supabase está **fuera del repositorio** (`/home/emif/Desktop/Admin/key.txt`) y no se subió.
 - `.env.example` y `frontend/.env.example` solo contienen marcadores (`TU_...`, `GENERAR_CON_...`).
