@@ -1,0 +1,170 @@
+﻿[
+    {
+        "id":  "A-01",
+        "descripcion":  "Inicio de sesion de nutriologa y de pacientes demo",
+        "esperado":  "Token valido en las cuatro cuentas",
+        "observado":  "Token obtenido en nutriologa, paciente 1, 2 y 5",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-01",
+        "descripcion":  "Paciente 1 consulta todos los registros de comidas",
+        "esperado":  "Solo sus 4 registros (ninguno ajeno)",
+        "observado":  "4 registros, 0 ajenos (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-02",
+        "descripcion":  "Paciente 1 pide registros del paciente 2 por ID",
+        "esperado":  "Lista vacia",
+        "observado":  "0 registros (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-03",
+        "descripcion":  "Paciente 1 consulta el perfil del paciente 2",
+        "esperado":  "Lista vacia",
+        "observado":  "0 perfiles (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-04",
+        "descripcion":  "Paciente 1 consulta el plan del paciente 2",
+        "esperado":  "Lista vacia",
+        "observado":  "0 planes (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-05",
+        "descripcion":  "Paciente consulta documents_rag directamente",
+        "esperado":  "Acceso denegado",
+        "observado":  "status 403 {\"code\":\"42501\",\"details\":null,\"hint\":\"Grant the required privileges to the current role with: GRANT SELECT ON public.documents_rag TO authenticated;\",\"message\":\"permission denied for table documents_rag\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-06",
+        "descripcion":  "Paciente ejecuta match_documents",
+        "esperado":  "Acceso denegado (solo service_role)",
+        "observado":  "status 403 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function match_documents\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-07",
+        "descripcion":  "Cliente anonimo ejecuta match_documents",
+        "esperado":  "Acceso denegado",
+        "observado":  "status 401 {\"code\":\"42501\",\"details\":null,\"hint\":null,\"message\":\"permission denied for function match_documents\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-08",
+        "descripcion":  "Paciente intenta crear una invitacion",
+        "esperado":  "Error: solo nutriologos",
+        "observado":  "status 400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"Solo los nutriólogos pueden crear invitaciones.\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-09",
+        "descripcion":  "Paciente intenta cambiar su propio rol a administrador",
+        "esperado":  "Rechazado; el rol sigue siendo patient",
+        "observado":  "status 400; rol actual: patient",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-10",
+        "descripcion":  "Paciente 1 intenta modificar el perfil del paciente 2",
+        "esperado":  "Sin cambios en el perfil del paciente 2",
+        "observado":  "nombre actual: Paciente Demo Dos",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-11",
+        "descripcion":  "Nutrologa consulta registros de comidas",
+        "esperado":  "Registros de pacientes 1 a 4 (9); ninguno del paciente 5",
+        "observado":  "9 registros; del paciente 5: 0 (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-12",
+        "descripcion":  "Nutrologa consulta el perfil del paciente 5 (no vinculado)",
+        "esperado":  "Lista vacia",
+        "observado":  "0 perfiles (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-13",
+        "descripcion":  "Nutrologa consulta planes",
+        "esperado":  "Los 4 planes de sus pacientes vinculados",
+        "observado":  "4 planes (status 200)",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-14",
+        "descripcion":  "Nutrologa genera una invitacion",
+        "esperado":  "Codigo de 64 caracteres",
+        "observado":  "status 200; longitud 64",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-15",
+        "descripcion":  "Paciente 5 canjea la invitacion",
+        "esperado":  "Vinculacion creada",
+        "observado":  "status 200 \"10000000-0000-4000-8000-000000000001\"",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-16",
+        "descripcion":  "Paciente 5 vuelve a canjear el mismo codigo",
+        "esperado":  "Rechazado: codigo de un solo uso",
+        "observado":  "status 400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"La invitación no es válida, ya fue usada o venció.\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "S-17",
+        "descripcion":  "Paciente 5 termina la vinculacion de prueba (restaura el estado demo)",
+        "esperado":  "Vinculacion terminada",
+        "observado":  "status 200",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "F-01",
+        "descripcion":  "Paciente 1 registra una comida por texto",
+        "esperado":  "Se crea un registro",
+        "observado":  "status 200; id devuelto",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "F-02",
+        "descripcion":  "Reenvio con el mismo client_request_id (idempotencia)",
+        "esperado":  "Mismo id, sin duplicado",
+        "observado":  "status 200; mismo id: True",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "F-03",
+        "descripcion":  "Registro con alimento sin nombre",
+        "esperado":  "Rechazado por validacion",
+        "observado":  "status 400 {\"code\":\"23514\",\"details\":null,\"hint\":null,\"message\":\"new row for relation \\\"food_log_items\\\" violates check constraint \\\"food_log_items_food_name_check\\\"\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "F-04",
+        "descripcion":  "Registro de comida sin sesion",
+        "esperado":  "Rechazado",
+        "observado":  "status 400 {\"code\":\"P0001\",\"details\":null,\"hint\":null,\"message\":\"Debes iniciar sesión para registrar una comida.\"}",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "F-05",
+        "descripcion":  "Paciente elimina su registro de prueba",
+        "esperado":  "Registro eliminado",
+        "observado":  "status 200; restantes: 0",
+        "resultado":  "PASA"
+    },
+    {
+        "id":  "F-06",
+        "descripcion":  "Conteo final de registros del paciente 1 (estado demo)",
+        "esperado":  "4 registros",
+        "observado":  "4 registros",
+        "resultado":  "PASA"
+    }
+]

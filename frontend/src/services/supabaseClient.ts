@@ -10,3 +10,10 @@ export const isSupabaseConfigured = Boolean(
 export const supabase = isSupabaseConfigured
   ? createClient(supabaseUrl, supabaseAnonKey)
   : null;
+
+export function requireSupabase() {
+  if (!supabase) {
+    throw new Error('Supabase no está configurado. Revisa frontend/.env.local.');
+  }
+  return supabase;
+}

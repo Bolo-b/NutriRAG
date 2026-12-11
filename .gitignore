@@ -22,6 +22,9 @@ n8n/.n8n/
 # Material del curso (no forma parte del repositorio del proyecto)
 Requerimientos/
 
+# Bitácora interna del equipo (no se sube a GitHub)
+BITACORA_PROYECTO.md
+
 # Logs y temporales
 *.log
 npm-debug.log*
@@ -31,5 +34,6 @@ Thumbs.db
 .idea/
 *.tmp
 
-# Configuración local de Claude Code (los comandos y settings compartidos sí se versionan)
-.claude/settings.local.json
+# Configuración local de Claude Code (no se sube al repositorio)
+.claude/
+CLAUDE.md
