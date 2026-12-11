@@ -52,7 +52,7 @@ El frontend no debe mostrar el mensaje crudo de PostgreSQL. Cada servicio traduc
 
 | Recurso | `anon` | Paciente | Nutriólogo | Administrador | `service_role` |
 |---------|--------|----------|------------|---------------|----------------|
-| `profiles` | — | propio | propio y pacientes vinculados | todos (sin datos clínicos) | total |
+| `profiles` | — | propio y nutriólogo vinculado | propio y pacientes vinculados | todos (sin datos clínicos) | total |
 | `nutritionists` | — | nutriólogo vinculado | propio | — | total |
 | `patients` | — | propio | pacientes vinculados | — | total |
 | `patient_nutritionist_relationships` | — | propias | propias | — | total |
@@ -83,7 +83,7 @@ Perfil común de todos los usuarios. Se crea automáticamente con el trigger `ha
 | `created_at` | `timestamptz` | no | `now()` |
 | `updated_at` | `timestamptz` | no | `now()`, actualizado por trigger |
 
-**RLS:** lectura propia; lectura total para administradores; actualización propia y por administradores. El trigger `protect_profile_fields` impide cambiar el rol desde la aplicación y impide que un usuario desactive su propia cuenta.
+**RLS:** lectura propia y de la contraparte vinculada (`profiles_select_linked`); lectura total para administradores; actualización propia y por administradores. El trigger `protect_profile_fields` impide cambiar el rol desde la aplicación y impide que un usuario desactive su propia cuenta.
 
 **Operaciones del frontend:** `select` del perfil propio, `update` de `full_name`; panel de administración: `select` de todos los perfiles y `update` de `is_active`.
 
@@ -273,7 +273,7 @@ Solicitudes de atención y alertas.
 | `updated_at` | `timestamptz` | no | `now()` |
 | `resolved_at` | `timestamptz` | sí | lo fija el trigger al pasar a `resuelto` |
 
-**RLS:** el paciente ve sus tickets; el nutriólogo ve los suyos; el paciente puede insertar solo los propios (migración `0008`); el nutriólogo actualiza solo los suyos. La creación normal usa `create_support_ticket`.
+**RLS:** el paciente ve sus tickets; el nutriólogo ve los suyos; el paciente puede insertar solo los propios (migración `0008`); el nutriólogo actualiza solo los suyos. La creación normal usa `create_support_ticket`, que valida la vinculación y fija el nivel en 3. La política de inserción por sí sola no valida `nutritionist_id`, `level` ni `status`; es una limitación conocida de integridad, no de lectura de datos clínicos.
 
 ### 2.12 `public.reports`
 
@@ -632,7 +632,7 @@ El frontend usa Supabase Auth directamente; no hay endpoints propios de autentic
 
 | Verificación | Comando | Resultado |
 |--------------|---------|-----------|
-| Invariantes de RLS, permisos, seed y entregables | `node docs/testing/verificar_parte2.mjs` | 25/25 en la revisión estática de la rama |
+| Invariantes de RLS, permisos, seed y entregables | `node docs/testing/verificar_parte2.mjs` | 29/29 en la revisión estática de la rama |
 | TypeScript | `cd frontend && npm run typecheck` | Ver resultado en el pull request |
 | Build de producción | `cd frontend && npm run build` | Ver resultado en el pull request |
 | Pruebas de API contra Supabase | `docs/testing/pruebas_autorizacion.ps1` y `pruebas_0007.ps1` | Resultados reales en `docs/testing/matriz-pruebas.md` |

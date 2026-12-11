@@ -2,7 +2,7 @@
 
 Plataforma de acompañamiento nutricional con inteligencia artificial que conecta a nutriólogos y pacientes. Proyecto final de la asignatura **Administración de Empresas de Software**.
 
-> Estado: **base del proyecto (fase 1-2)**. La aplicación se desarrolla por fases; ver [docs/project-plan.md](docs/project-plan.md).
+> Estado: **MVP en desarrollo (fase 3)**. La aplicación se desarrolla por fases; ver [docs/project-plan.md](docs/project-plan.md) y la [matriz de pruebas](docs/testing/matriz-pruebas.md).
 
 ## Descripción
 NutriCompanion es un asistente conversacional disponible 24/7 que:
@@ -19,7 +19,7 @@ La inteligencia artificial es un **complemento** del nutriólogo, nunca un susti
 - Aplicar RAG, automatizaciones con n8n y seguridad desde el inicio.
 
 ## Funcionalidades previstas
-Las funcionalidades marcadas como pendientes aún no están implementadas.
+Las funcionalidades marcadas como pendientes aún no están implementadas o no tienen pruebas completas. Los resultados reales están en la [matriz de pruebas](docs/testing/matriz-pruebas.md).
 
 - [ ] Autenticación y roles (paciente, nutriólogo, administrador)
 - [ ] Vinculación segura paciente-nutriólogo

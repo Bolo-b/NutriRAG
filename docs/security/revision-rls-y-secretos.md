@@ -28,7 +28,7 @@
 
 | Tabla | RLS | Políticas principales | Acceso de cliente | Observación |
 |-------|-----|-----------------------|-------------------|-------------|
-| `profiles` | Sí | propia, administrador | `authenticated` | El trigger impide cambiar rol y autodesactivarse |
+| `profiles` | Sí | propia, vinculada, administrador | `authenticated` | También se ve el perfil de la contraparte vinculada; el trigger impide cambiar rol y autodesactivarse |
 | `nutritionists` | Sí | propia, vinculada | `authenticated` | Un paciente solo ve a su nutriólogo vinculado |
 | `patients` | Sí | propia, vinculada | `authenticated` | `consent_accepted_at` no se puede editar |
 | `patient_nutritionist_relationships` | Sí | partes de la relación | `authenticated` | Solo se puede terminar, no reactivar |
@@ -38,7 +38,7 @@
 | `documents_rag` | Sí | ninguna | **ninguno** | `revoke all` a `anon`/`authenticated` |
 | `food_logs` | Sí | paciente dueño, nutriólogo vinculado | `authenticated` | Escritura solo del paciente |
 | `food_log_items` | Sí | paciente dueño, nutriólogo vinculado | `authenticated` | Escritura a través del registro padre |
-| `tickets` | Sí | paciente, nutriólogo | `authenticated` | Inserción de paciente en `0008` |
+| `tickets` | Sí | paciente, nutriólogo | `authenticated` | Inserción de paciente en `0008`; la RPC valida la vinculación, la política directa no |
 | `reports` | Sí | nutriólogo dueño | `authenticated` | Sin `insert` de cliente; RPC definer |
 | `educational_content` | Sí | aprobado o autor; revisión de nutriólogo | `authenticated` | Paciente solo ve `aprobado`; nutriólogo ve aprobados y propios |
 
@@ -126,23 +126,24 @@ Las credenciales usadas para clonar y consultar GitHub no se imprimieron en la d
 ```text
 $ node docs/testing/verificar_parte2.mjs
 ...
-25/25 verificaciones pasan.
+29/29 verificaciones pasan.
 ```
 
 El verificador comprueba:
 
 1. Existencia y contenido de la migración `0009`.
-2. Revocaciones de `PUBLIC`/`anon` para cada RPC.
-3. Límites del bucket `plan-documents`.
-4. RLS en todas las tablas `public`.
-5. Ausencia de políticas y acceso de cliente en `documents_rag`.
-6. `match_documents` exclusiva de `service_role`.
-7. Ausencia de políticas administrativas sobre tablas clínicas.
-8. Codificación del seed y presencia de un nutriólogo y cinco pacientes ficticios.
-9. Existencia de contratos, diagrama ER y este documento.
-10. Coincidencia de RPC, parámetros y tablas en la documentación.
-11. Ausencia de secretos reales, `.env` y llaves privadas versionadas.
-12. Ausencia de `service_role` en `frontend/`.
+2. Revocaciones y concesiones exactas para las 11 funciones endurecidas.
+3. Que ninguna función endurecida se conceda a `anon` o `PUBLIC`.
+4. Nombre, privacidad, tamaño exacto (10 MiB) y MIME exactos del bucket `plan-documents`.
+5. RLS en todas las tablas `public` y ausencia de `disable row level security`.
+6. Ausencia de políticas y de grants de cliente en `documents_rag` (incluida la sintaxis `ON TABLE`).
+7. `match_documents` exclusiva de `service_role` y sin grants a clientes.
+8. Ausencia de políticas administrativas sobre tablas clínicas.
+9. Codificación del seed y presencia de un nutriólogo y cinco pacientes ficticios.
+10. Existencia de contratos, diagrama ER y este documento.
+11. Coincidencia de RPC, parámetros, tablas y las 111 columnas en la documentación.
+12. Ausencia de secretos reales (incluidos `.env.example`, `sb_secret_` y `sb_publishable_`), `.env`, llaves privadas y archivos de credenciales versionados.
+13. Ausencia de `service_role` en `frontend/`.
 
 La comprobación contra la base real se hace con `docs/testing/verificar_rls.sql`; cada consulta incluye su resultado esperado.
 

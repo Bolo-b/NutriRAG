@@ -38,7 +38,8 @@ where table_schema = 'public'
 order by grantee, privilege_type;
 
 -- 5. Privilegios de ejecución de match_documents.
--- Esperado: solo service_role con EXECUTE; anon/authenticated/PUBLIC sin EXECUTE.
+-- Esperado: service_role y el propietario (postgres/supabase_admin) con EXECUTE;
+-- anon/authenticated/PUBLIC sin EXECUTE.
 select grantee, privilege_type
 from information_schema.routine_privileges
 where routine_schema = 'public'

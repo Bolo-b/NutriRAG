@@ -1,7 +1,7 @@
 # Matriz de pruebas: NutriCompanion
 
 Fecha de ejecución: 10 de diciembre de 2026.
-Entorno: proyecto de Supabase compartido del equipo (migraciones 0001 a 0005 y `supabase/seed.sql` aplicados), frontend en modo desarrollo (`npm run dev`) y build de producción sin errores de TypeScript.
+Entorno: proyecto de Supabase compartido del equipo (migraciones 0001 a 0008 y `supabase/seed.sql` aplicados; `0009` pendiente), frontend en modo desarrollo (`npm run dev`) y build de producción sin errores de TypeScript.
 
 Esta matriz solo incluye pruebas **ejecutadas**. Las pruebas no ejecutadas aparecen en la sección 4 como pendientes. Ningún resultado se marcó como exitoso sin haberse ejecutado.
 
@@ -81,7 +81,7 @@ Capturas: se tomaron en la ejecución del navegador y no se guardaron en el repo
 
 | ID | Prueba | Resultado |
 |----|--------|-----------|
-| B-01 | `npm run typecheck` y `npm run build` en `frontend/` | PASA. Sin errores de TypeScript; advertencia de tamaño de bundle (529 kB), no bloqueante |
+| B-01 | `npm run typecheck` y `npm run build` en `frontend/` | PASA. Sin errores de TypeScript; advertencia de tamaño de bundle (529 kB en la corrida inicial; 1,013.68 kB en la verificación de la Parte 2), no bloqueante |
 
 ## 2.1 Pruebas de las pantallas nuevas y migración 0007 (ejecutadas el 10/12)
 
@@ -139,9 +139,9 @@ Alcance: migraciones `0001` a `0009`, `supabase/seed.sql` y archivos versionados
 | SEC-01 | Secretos de producción en archivos versionados | Ninguno; contraseña demo intencional en `seed.sql` | Ninguno de producción | PASA |
 | SEC-02 | `.env` reales o llaves privadas versionadas | Ninguno | Ninguno | PASA |
 | SEC-03 | `service_role` en `frontend/` | Ninguna | Ninguna | PASA |
-| DOC-01 | Contratos de API y diagrama ER | Existen y coinciden con migraciones | Existen; 25/25 comprobaciones | PASA |
+| DOC-01 | Contratos de API y diagrama ER | Existen; tablas y columnas coinciden | Existen; 13 tablas y 111 columnas; 29/29 comprobaciones | PASA (tipos y cardinalidad: revisión manual) |
 
-**Resumen: 25 de 25 verificaciones estáticas pasan.**
+**Resumen: 29 de 29 verificaciones estáticas pasan.**
 
 Pendiente de ejecución real antes de la demostración:
 

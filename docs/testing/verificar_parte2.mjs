@@ -25,6 +25,21 @@ const RPC_FUNCTIONS = [
   'match_documents',
 ];
 
+// Funciones que la migración 0009 debe endurecer y los roles que conservan EXECUTE.
+const HARDENED_FUNCTIONS = [
+  { name: 'are_linked', grants: 'authenticated, service_role' },
+  { name: 'current_app_role', grants: 'authenticated, service_role' },
+  { name: 'create_invitation', grants: 'authenticated, service_role' },
+  { name: 'redeem_invitation', grants: 'authenticated, service_role' },
+  { name: 'create_food_log', grants: 'authenticated, service_role' },
+  { name: 'update_food_log', grants: 'authenticated, service_role' },
+  { name: 'set_active_plan', grants: 'authenticated, service_role' },
+  { name: 'create_support_ticket', grants: 'authenticated, service_role' },
+  { name: 'create_patient_report', grants: 'authenticated, service_role' },
+  { name: 'admin_platform_stats', grants: 'authenticated, service_role' },
+  { name: 'match_documents', grants: 'service_role' },
+];
+
 const CLINICAL_TABLES = [
   'patients',
   'patient_nutritionist_relationships',
@@ -79,9 +94,32 @@ function publicTableNames(sql) {
   return tables;
 }
 
+// Extrae nombres de columnas de los CREATE TABLE de este repositorio.
+// No pretende ser un parser SQL completo: las definiciones usan una columna
+// por línea y las restricciones empiezan con constraint/unique/primary/check.
+function tableColumns(sql) {
+  const columns = new Map();
+  const blockPattern = /create\s+table\s+public\.([a-z_]+)\s*\(([\s\S]*?)\n\);/gi;
+  let block;
+  while ((block = blockPattern.exec(sql)) !== null) {
+    const [, table, body] = block;
+    const names = [];
+    for (const line of body.split('\n')) {
+      const trimmed = line.trim();
+      if (!trimmed || /^(constraint|unique|primary|check|foreign)\b/i.test(trimmed)) continue;
+      const match = trimmed.match(/^([a-z_]+)\s+/i);
+      if (match) names.push(match[1].toLowerCase());
+    }
+    columns.set(table, names);
+  }
+  return columns;
+}
+
 const migrations = readMigrations();
-const allSql = normalize(migrations.map((migration) => migration.sql).join('\n'));
+const allRawSql = migrations.map((migration) => migration.sql).join('\n');
+const allSql = normalize(allRawSql);
 const tables = publicTableNames(allSql);
+const columnsByTable = tableColumns(allRawSql);
 const hardening = migrationByName(migrations, '0009');
 
 check('existe la migración 0009 de endurecimiento', () => {
@@ -91,29 +129,60 @@ check('existe la migración 0009 de endurecimiento', () => {
 if (hardening) {
   const hardeningSql = normalize(hardening.sql);
 
-  for (const rpc of RPC_FUNCTIONS) {
-    const revokedFrom = rpc === 'match_documents' ? 'public, anon, authenticated' : 'public, anon';
-    check(`0009 revoca ${rpc} de PUBLIC y anon`, () => {
+  for (const { name, grants } of HARDENED_FUNCTIONS) {
+    const revokedFrom = name === 'match_documents' ? 'public, anon, authenticated' : 'public, anon';
+    check(`0009 limita los permisos de ${name}`, () => {
       assert(
         new RegExp(
-          `revoke execute on function public\\.${rpc}\\([^)]*\\)\\s+from ${revokedFrom};`,
+          `revoke execute on function public\\.${name}\\([^)]*\\)\\s+from ${revokedFrom};`,
         ).test(hardeningSql),
-        `falta revoke execute on function public.${rpc}(...) from ${revokedFrom}`,
+        `falta revoke execute on function public.${name}(...) from ${revokedFrom}`,
+      );
+      assert(
+        new RegExp(
+          `grant execute on function public\\.${name}\\([^)]*\\)\\s+to ${grants};`,
+        ).test(hardeningSql),
+        `falta grant execute on function public.${name}(...) to ${grants}`,
       );
     });
   }
 
-  check('0009 limita el bucket plan-documents por tamaño y tipo', () => {
+  check('0009 no concede funciones endurecidas a anon o PUBLIC', () => {
+    for (const { name } of HARDENED_FUNCTIONS) {
+      const grants = [
+        ...allSql.matchAll(
+          new RegExp(`grant execute on function public\\.${name}\\([^)]*\\)\\s+to ([^;]+);`, 'g'),
+        ),
+      ].map((match) => match[1].trim());
+      for (const grant of grants) {
+        assert(
+          !/\b(anon|public)\b/.test(grant),
+          `${name} no debe concederse a ${grant}`,
+        );
+      }
+    }
+  });
+
+  check('0009 limita el bucket plan-documents por nombre, tamaño y tipo', () => {
     assert(
       hardeningSql.includes('update storage.buckets'),
       'falta la actualización de storage.buckets',
     );
     assert(hardeningSql.includes('public = false'), 'el bucket debe seguir siendo privado');
-    assert(hardeningSql.includes('file_size_limit'), 'falta file_size_limit');
-    assert(hardeningSql.includes('allowed_mime_types'), 'falta allowed_mime_types');
-    for (const mime of ['application/pdf', 'text/plain', 'text/markdown']) {
-      assert(hardeningSql.includes(mime), `falta el MIME ${mime}`);
-    }
+    assert(
+      hardeningSql.includes("where id = 'plan-documents'"),
+      "falta where id = 'plan-documents'",
+    );
+    assert(
+      hardeningSql.includes('file_size_limit = 10485760'),
+      'falta file_size_limit = 10485760',
+    );
+    assert(
+      hardeningSql.includes(
+        "allowed_mime_types = array['application/pdf', 'text/plain', 'text/markdown']",
+      ),
+      'falta la lista exacta de allowed_mime_types',
+    );
   });
 }
 
@@ -135,7 +204,9 @@ check('documents_rag no tiene acceso de clientes', () => {
     'documents_rag no debe tener políticas para clientes',
   );
   assert(
-    !/grant [^;]+ on public\.documents_rag to [^;]*(anon|authenticated|public)/.test(allSql),
+    !/grant [^;]+ on (table )?public\.documents_rag to [^;]*(anon|authenticated|public)/.test(
+      allSql,
+    ),
     'ninguna migración debe conceder acceso a documents_rag a clientes',
   );
 });
@@ -244,6 +315,25 @@ check('el diagrama ER incluye todas las tablas', () => {
   }
 });
 
+check('las columnas de las migraciones aparecen en contratos y ER', () => {
+  const contracts = readFileSync(
+    join(ROOT, 'docs/architecture/contratos-api.md'),
+    'utf8',
+  ).toLowerCase();
+  const markdown = readFileSync(join(ROOT, 'docs/diagrams/er-diagram.md'), 'utf8').toLowerCase();
+  let total = 0;
+  const missing = [];
+  for (const [table, columns] of columnsByTable) {
+    for (const column of columns) {
+      total += 1;
+      if (!contracts.includes(column)) missing.push(`contratos: ${table}.${column}`);
+      if (!markdown.includes(column)) missing.push(`ER: ${table}.${column}`);
+    }
+  }
+  assert(total >= 100, `solo se detectaron ${total} columnas en las migraciones`);
+  assert(missing.length === 0, `faltan columnas: ${missing.join(', ')}`);
+});
+
 check('las RPC usadas por el frontend existen y están documentadas', () => {
   const contracts = readFileSync(join(ROOT, 'docs/architecture/contratos-api.md'), 'utf8');
   const servicesDir = join(ROOT, 'frontend', 'src', 'services');
@@ -269,11 +359,13 @@ check('no hay secretos reales en archivos versionados', () => {
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' })
     .split('\0')
     .filter(Boolean);
-  const ignored = new Set(['.env.example', 'frontend/.env.example', 'package-lock.json']);
+  const ignored = new Set(['package-lock.json']);
   const secretPatterns = [
     /\bghp_[A-Za-z0-9]{20,}\b/,
     /\bgithub_pat_[A-Za-z0-9_]{20,}\b/,
     /\bsbp_[a-f0-9]{20,}\b/,
+    /\bsb_secret_[A-Za-z0-9_-]{20,}\b/,
+    /\bsb_publishable_[A-Za-z0-9_-]{20,}\b/,
     /\bsk-[A-Za-z0-9]{20,}\b/,
     /\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\b/,
     /\bSUPABASE_SERVICE_ROLE_KEY\s*=\s*(?!TU_)[^\s]+/,
@@ -302,8 +394,15 @@ check('ningún .env real ni llave privada está versionado', () => {
       file !== 'frontend/.env.example',
   );
   const privateKeys = tracked.filter((file) => /\.(pem|key)$/i.test(file));
+  const credentialFiles = tracked.filter((file) =>
+    /(^|\/)(key|keys|credentials|secrets)\.(txt|json|ya?ml)$/i.test(file),
+  );
   assert(forbidden.length === 0, `archivos .env versionados: ${forbidden.join(', ')}`);
   assert(privateKeys.length === 0, `llaves privadas versionadas: ${privateKeys.join(', ')}`);
+  assert(
+    credentialFiles.length === 0,
+    `archivos de credenciales versionados: ${credentialFiles.join(', ')}`,
+  );
 });
 
 check('el frontend no contiene la service_role', () => {
