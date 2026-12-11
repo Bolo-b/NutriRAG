@@ -70,6 +70,7 @@ El script verifica que cada `create table public.*` de las migraciones tenga su 
 
 ### H-04 (residual): `0009` no está aplicada en el proyecto compartido
 
+**PR:** https://github.com/Bolo-b/NutriRAG/pull/3 (revisores solicitados: GiovanniAE y Bolo-b).
 **Estado:** pendiente. No se tuvo acceso al proyecto de Supabase desde esta sesión. La migración es idempotente y no cambia firmas ni datos; solo privilegios y límites del bucket.
 
 **Acción antes de la demostración:**
@@ -169,6 +170,6 @@ Esto demuestra que el verificador no solo pasa en el estado actual, sino que det
 - [x] Generar el diagrama entidad-relación en `docs/diagrams/`.
 - [x] Preparar el endurecimiento de permisos y del bucket (`0009`).
 - [ ] Aplicar `0009` en el proyecto compartido y repetir las pruebas de autorización.
-- [ ] Obtener la aprobación de un integrante distinto al autor en el pull request.
+- [ ] Obtener la aprobación de un integrante distinto al autor en el PR #3.
 
 La aprobación del pull request y la aplicación de `0009` son pasos humanos del equipo; no se marcan como hechos hasta que ocurran.
